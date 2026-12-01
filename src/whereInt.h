@@ -93,7 +93,7 @@ struct WhereLevel {
   u8 iFrom;             /* Which entry in the FROM clause */
   u8 op, p3, p5;        /* Opcode, P3 & P5 of the opcode that ends the loop */
   int p1, p2;           /* Operands of the opcode used to end the loop */
-  union {               /* Information that depends on pWLoop->wsFlags */
+  SQLITE_PTR_UNION {               /* Information that depends on pWLoop->wsFlags */
     struct {
       int nIn;              /* Number of entries in aInLoop[] */
       struct InLoop {
@@ -139,7 +139,7 @@ struct WhereLoop {
   LogEst rSetup;        /* One-time setup cost (ex: create transient index) */
   LogEst rRun;          /* Cost of running each loop */
   LogEst nOut;          /* Estimated number of output rows */
-  union {
+  SQLITE_PTR_UNION {
     struct {               /* Information for internal btree tables */
       u16 nEq;               /* Number of equality constraints */
       u16 nBtm;              /* Size of BTM vector */
@@ -286,7 +286,7 @@ struct WhereTerm {
 #ifdef SQLITE_DEBUG
   int iTerm;              /* Which WhereTerm is this, for debug purposes */
 #endif
-  union {
+  SQLITE_PTR_UNION {
     struct {
       int leftColumn;         /* Column number of X in "X <op> <expr>" */
       int iField;             /* Field in (?,?,?) IN (SELECT...) vector */

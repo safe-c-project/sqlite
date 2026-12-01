@@ -5063,7 +5063,11 @@ void ReportTable(
     i += translate_code(lemp, rp);
   }
   if( i ){
+    /* With YYMINORSTRUCT, lempar.c declares yylhsminor before the switch,
+    ** since a jump to a case label may not skip a struct with pointers */
+    fprintf(out,"#ifndef YYMINORSTRUCT\n"); lineno++;
     fprintf(out,"        YYMINORTYPE yylhsminor;\n"); lineno++;
+    fprintf(out,"#endif\n"); lineno++;
   }
   /* First output rules other than the default: rule */
   for(rp=lemp->rule; rp; rp=rp->next){

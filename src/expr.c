@@ -1568,7 +1568,7 @@ static int dupedExprStructSize(const Expr *p, int flags){
     assert( !ExprHasProperty(p, EP_TokenOnly|EP_Reduced) );
     assert( !ExprHasProperty(p, EP_OuterON) );
     assert( !ExprHasVVAProperty(p, EP_NoReduce) );
-    if( p->pLeft || p->x.pList ){
+    if( p->pLeft || (ExprUseXSelect(p) ? p->x.pSelect!=0 : p->x.pList!=0) ){
       nSize = EXPR_REDUCEDSIZE | EP_Reduced;
     }else{
       assert( p->pRight==0 );
@@ -1923,6 +1923,10 @@ SrcList *sqlite3SrcListDup(sqlite3 *db, const SrcList *p, int flags){
     const SrcItem *pOldItem = &p->a[i];
     Table *pTab;
     pNewItem->fg = pOldItem->fg;
+#ifdef SQLITE_SAFEC_LAYOUT
+    /* u4 is a struct in this layout and only one member is set below */
+    memset(&pNewItem->u4, 0, sizeof(pNewItem->u4));
+#endif
     if( pOldItem->fg.isSubquery ){
       Subquery *pNewSubq = sqlite3DbMallocRaw(db, sizeof(Subquery));
       if( pNewSubq==0 ){

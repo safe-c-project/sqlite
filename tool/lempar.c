@@ -755,6 +755,11 @@ static YYACTIONTYPE yy_reduce(
   (void)yyLookaheadToken;
   yymsp = yypParser->yytos;
 
+#ifdef YYMINORSTRUCT
+  /* Declared here, not in the switch, as a jump to a case label may not
+  ** skip a struct that holds pointers */
+  YYMINORTYPE yylhsminor;
+#endif
   switch( yyruleno ){
   /* Beginning here are the reduction cases.  A typical example
   ** follows:

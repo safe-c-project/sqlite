@@ -32,10 +32,13 @@ After each step, with the system clang:
   func.test has 9 errors and json101.test 2, with the Tcl 8.5 that macOS ships;
   they are the same before and after every step.
 - The same subset with a testfixture built with `OPTS=-DSQLITE_SAFEC_LAYOUT`
-  (see below), which is the layout Safe C compiles.
+  and `-DSQLITE_DEBUG` (see below), which is the layout Safe C compiles. Its
+  error counts must match a debug build of the base commit; its test counts
+  may differ in the out-of-memory tests, which count allocations.
 - `make quicktest` at milestones. On the base commit (c4a7aa7) it reports 90
   errors out of 996,041 tests, in 11 test files in each of its two
-  configurations (Tcl 8.5 again).
+  configurations (Tcl 8.5 again). With `OPTS=-DSQLITE_SAFEC_LAYOUT` (after the
+  union step) it reports the same: 90 errors, in the same 22 runs.
 
 ## The layout of unions
 
@@ -48,6 +51,22 @@ pointers become structs. Plain builds are unchanged.
   `YYMINORSTRUCT` is defined, which `sqliteInt.h` does under
   `SQLITE_SAFEC_LAYOUT`. Every parser stack entry is read as the type of the
   symbol it holds, so nothing reads a member that was not written.
+  `yy_reduce()` declares `yylhsminor` before its switch under the same
+  macro, because a jump to a case label may not skip a struct that holds
+  pointers.
+- With `SQLITE_PTR_UNION`, defined as `struct` under the layout and `union`
+  otherwise: `sqlite3.trace`, `FuncDef.u`, `Table.u`, `UnpackedRecord.u`,
+  `Expr.u`, `Expr.x`, `Expr.y`, `SrcItem.u1` to `u4`, `NameContext.uNC`,
+  `Parse.u1`, `Walker.u`, `VdbeCursor.ub` and `uc`, `Mem.u` (its `r`, `i` and
+  `nZero` still share bytes in an inner union, as they hold no pointers),
+  `WhereLevel.u`, `WhereLoop.u`, `WhereTerm.u`.
+- Two places relied on members sharing bytes, found by running the tests on
+  the layout with `SQLITE_DEBUG`: `dupedExprStructSize()` tested `x.pList` to
+  mean "x is set" (now it tests the member that is live), and
+  `sqlite3SrcListDup()` set one member of `u4` in uninitialized memory (it
+  clears `u4` first under the layout).
+- Not converted yet: `VdbeOp.p4`, whose members are written as `p4.p` and
+  read as typed pointers.
 
 ## Trusted sites (`__unsafe`, `_Trusted`)
 
@@ -69,3 +88,5 @@ pointers become structs. Plain builds are unchanged.
 | 2026-12-01 | 8,477 | upstream c4a7aa7, no changes |
 | 2026-12-01 | 8,412 | safec.h included; `SQLITE_TRANSIENT` made by one trusted function |
 | 2026-12-01 | 7,562 | the parser's minor type is a struct under `SQLITE_SAFEC_LAYOUT` |
+| 2026-12-01 | 6,596 | unions that hold pointers are structs under `SQLITE_SAFEC_LAYOUT` (all but `VdbeOp.p4`) |
+| 2026-12-01 | 6,247 | parser: `yylhsminor` declared outside the switch under the layout |
