@@ -708,16 +708,6 @@ sqlite3SafecTransient(void){
 #endif
 
 /*
-** SQLite's allocators return fresh memory of the size they are asked for.
-** Safe C takes the bounds of what they return from alloc_size.
-*/
-#ifdef __SAFE_C__
-# define SQLITE_ALLOC_SIZE(N) __attribute__((alloc_size(N)))
-#else
-# define SQLITE_ALLOC_SIZE(N)
-#endif
-
-/*
 ** va_arg() reads an argument as the type the caller was told to pass: by a
 ** printf format, or by the documentation of an sqlite3_config(),
 ** sqlite3_db_config() or sqlite3_test_control() verb.  Nothing can check

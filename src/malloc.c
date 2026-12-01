@@ -317,13 +317,17 @@ void *sqlite3Malloc(u64 n) SQLITE_ALLOC_SIZE(1){
 ** First make sure the memory subsystem is initialized, then do the
 ** allocation.
 */
-void *sqlite3_malloc(int n){
+/* Trusted: the allocator, which hands out raw memory of the size asked for */
+__unsafe
+void *sqlite3_malloc(int n) SQLITE_ALLOC_SIZE(1){
 #ifndef SQLITE_OMIT_AUTOINIT
   if( sqlite3_initialize() ) return 0;
 #endif
   return n<=0 ? 0 : sqlite3Malloc(n);
 }
-void *sqlite3_malloc64(sqlite3_uint64 n){
+/* Trusted: the allocator, which hands out raw memory of the size asked for */
+__unsafe
+void *sqlite3_malloc64(sqlite3_uint64 n) SQLITE_ALLOC_SIZE(1){
 #ifndef SQLITE_OMIT_AUTOINIT
   if( sqlite3_initialize() ) return 0;
 #endif
@@ -569,14 +573,18 @@ void *sqlite3Realloc(void *pOld, u64 nBytes) SQLITE_ALLOC_SIZE(2){
 ** The public interface to sqlite3Realloc.  Make sure that the memory
 ** subsystem is initialized prior to invoking sqliteRealloc.
 */
-void *sqlite3_realloc(void *pOld, int n){
+/* Trusted: the allocator, which hands out raw memory of the size asked for */
+__unsafe
+void *sqlite3_realloc(void *pOld, int n) SQLITE_ALLOC_SIZE(2){
 #ifndef SQLITE_OMIT_AUTOINIT
   if( sqlite3_initialize() ) return 0;
 #endif
   if( n<0 ) n = 0;  /* IMP: R-26507-47431 */
   return sqlite3Realloc(pOld, n);
 }
-void *sqlite3_realloc64(void *pOld, sqlite3_uint64 n){
+/* Trusted: the allocator, which hands out raw memory of the size asked for */
+__unsafe
+void *sqlite3_realloc64(void *pOld, sqlite3_uint64 n) SQLITE_ALLOC_SIZE(2){
 #ifndef SQLITE_OMIT_AUTOINIT
   if( sqlite3_initialize() ) return 0;
 #endif

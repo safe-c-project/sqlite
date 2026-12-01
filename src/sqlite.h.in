@@ -102,6 +102,17 @@ extern "C" {
 #endif
 
 /*
+** SQLITE_ALLOC_SIZE(N) says that a function returns fresh memory of the size
+** in its Nth parameter, so that Safe C gives the result those bounds.  It
+** expands to nothing for any other compiler.
+*/
+#if defined(__SAFE_C__)
+# define SQLITE_ALLOC_SIZE(N) __attribute__((alloc_size(N)))
+#else
+# define SQLITE_ALLOC_SIZE(N)
+#endif
+
+/*
 ** These no-op macros are used in front of interfaces to mark those
 ** interfaces as either deprecated or experimental.  New applications
 ** should not use deprecated interfaces - they are supported for backwards
@@ -3348,10 +3359,10 @@ char *sqlite3_vsnprintf(int,char*,const char*, va_list);
 ** a block of memory after it has been released using
 ** [sqlite3_free()] or [sqlite3_realloc()].
 */
-void *sqlite3_malloc(int);
-void *sqlite3_malloc64(sqlite3_uint64);
-void *sqlite3_realloc(void*, int);
-void *sqlite3_realloc64(void*, sqlite3_uint64);
+void *sqlite3_malloc(int) SQLITE_ALLOC_SIZE(1);
+void *sqlite3_malloc64(sqlite3_uint64) SQLITE_ALLOC_SIZE(1);
+void *sqlite3_realloc(void*, int) SQLITE_ALLOC_SIZE(2);
+void *sqlite3_realloc64(void*, sqlite3_uint64) SQLITE_ALLOC_SIZE(2);
 void sqlite3_free(void*);
 sqlite3_uint64 sqlite3_msize(void*);
 
