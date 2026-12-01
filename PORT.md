@@ -52,6 +52,9 @@ After each step, with the system clang:
   under 9,000 bytes) and stmtvtab1-150 (no statement over 5,000 bytes) in
   both configurations. Both measure memory: an opcode is about 136 bytes
   under the layout instead of 24. Plain builds are unchanged.
+  At ffbcdb5 (the last code change of the second session): plain 90 errors
+  out of 996,041 in the same 22 runs as the base commit; layout 94 out of
+  996,079, the same 22 runs plus the two memory checks above.
 
 ## The layout of unions
 
@@ -89,23 +92,24 @@ pointers become structs. Plain builds are unchanged.
 
 ## Where it stands
 
-4,819 errors, from 8,477 on the base commit. What is left, by kind:
+4,370 errors, from 8,477 on the base commit (4,819 at the start of the second
+session). What is left, by kind:
 
 | Errors | Kind | What fixes it |
 |---|---|---|
-| 1,795 | strings: a `char *` buffer passed where a string is wanted, string locals that are not `__null_terminated`, indexing a string | the string migration below |
-| 1,460 | indexing or stepping a pointer to one element | `__counted_by` on the array fields (`Table.aCol`, `Index.aiColumn`, `Index.azColl`, `Vdbe.aOp`, `WhereClause.a`, `WhereLoop.aLTerm`, page `aData`, ...) and parameters, setting each with its count |
-| 615 | casts between pointer types | one trusted conversion per subclass pair, as for `sqlite3_stmt` and `unixFile` (virtual table and cursor objects, `sqlite3_pcache`, `MemFile`, `sqlite3_blob`), and typed accessors for hash data |
-| 309 | structs with pointers read or cleared as bytes (`memcpy`, `memset`, `void *`) | struct assignment, or clearing whole objects |
+| 1,847 | strings: a `char *` buffer passed where a string is wanted, string locals that are not `__null_terminated`, indexing a string | the string migration below |
+| 1,059 | indexing or stepping a pointer to one element | `__counted_by` on the remaining arrays and parameters: the tokenizer's input (`sqlite3GetToken`, 54), JSON's `aBlob` (`aBlob` may be borrowed with `nBlobAlloc` 0), btree page data (`aData`, `aCellIdx`, cells), the varint readers, `aRegIdx`, `aHeap`, the `sqlite3_exec` callback's `argv` |
+| 605 | casts between pointer types | one trusted conversion per subclass pair, as for `sqlite3_stmt` and `unixFile` (virtual table and cursor objects, `sqlite3_pcache`, `MemFile`, `sqlite3_blob`), and typed accessors for hash data |
+| 308 | structs with pointers read or cleared as bytes (`memcpy`, `memset`, `void *`) | struct assignment, or clearing whole objects |
 | 190 | `const` or bounds dropped by a cast or assignment | `const` on the locals and parameters that never write |
-| 133 | union reads: `VdbeOp.p4`, and a few local unions | the layout below for `p4` |
-| 119 | `void *` results with no bounds (hash data, page data) | typed accessors |
-| 164 | other: 35 compiler builtins (`__atomic_*`, `__builtin_*`), 32 functions returning a pointer into a buffer as one element, 17 library functions used by address (`aSyscall[]` in os_unix.c), ... | case by case |
+| 165 | other: 35 compiler builtins (`__atomic_*`, `__builtin_*`), 32 functions returning a pointer into a buffer as one element, 17 library functions used by address (`aSyscall[]` in os_unix.c), ... | case by case |
+| 118 | `void *` results with no bounds (hash data, page data) | typed accessors |
+| 44 | local unions: bitvec.c `u.apSub`, wherecode.c `u.ax`, pcache1.c, `lx` | the same layout as the others; bitvec.c sizes its union to a fixed object size, so it needs care |
 | 34 | locals passed by address, globals any thread can change | `__single`; `_Thread_local` or `__unsafe` for globals set at startup |
 
-The functions with the most errors: `sqlite3Pragma` (166), `sqlite3VdbeExec`
-(165), `sqlite3GetToken` (57), `sqlite3CreateIndex` (44), the `aSyscall[]`
-table in os_unix.c (40), `jsonLookupStep` (36), `balance_nonroot` (34).
+The functions with the most errors: `sqlite3Pragma` (151), `sqlite3VdbeExec`
+(108), `sqlite3GetToken` (57), the `aSyscall[]` table in os_unix.c (40),
+`jsonLookupStep` (36), `balance_nonroot` (34), `sqlite3_str_vappendf` (31).
 
 ### The string migration
 
@@ -129,6 +133,12 @@ fields and locals.  The plan, in order:
 
 Parameters that only read a string are already `_Noescape` where that was
 the only problem (48 functions).
+
+Tried in the second session: making the constructors of step 1 return
+`char *__null_terminated` on their own raised the count (+37 with only
+`sqlite3DbStrDup`, `sqlite3DbStrNDup` and `sqlite3DbSpanDup`), because every
+caller stores the result in a plain `char *`.  Steps 1 to 3 have to land
+together, file by file, and were not started.
 
 ## Open problems
 
