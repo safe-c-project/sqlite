@@ -83,6 +83,7 @@ pointers become structs. Plain builds are unchanged.
 | `sqlite3SafecFuncStep()` (sqliteInt.h) | the application's SQL functions are declared in sqlite3.h without the bounds of `argv`; SQLite calls each with `argc` values. Used where they enter: `sqlite3_create_function*()`, `sqlite3_create_function16()`, and a virtual table's `xFindFunction` (vtab.c) |
 | malloc.c: `sqlite3Malloc`, `sqlite3MallocZero`, `sqlite3Realloc`, `sqlite3DbMallocZero`, `sqlite3DbMallocRaw`, `sqlite3DbMallocRawNN`, `sqlite3DbRealloc`, `sqlite3DbReallocOrFree`, `mallocWithAlarm`, `sqlite3MallocSize`, `sqlite3DbMallocSize` | the allocator: it hands out raw memory (the lookaside slots, the configured `xMalloc`) of the size asked for. The allocating ones are marked `alloc_size` (`SQLITE_ALLOC_SIZE`, Safe C only), so every caller gets a pointer with the bounds it asked for and is checked against them |
 | mem1.c: `sqlite3MemMalloc`, `sqlite3MemFree`, `sqlite3MemSize`, `sqlite3MemRealloc`, `sqlite3MemInit`, `sqlite3MemSetDefault` | the default allocator back end: wraps the system `malloc`, keeping each allocation's size in a header word before it |
+| vdbeaux.c `allocSpace()` | carves memory for a prepared statement's cells and cursors out of the space left over after its opcodes; marked `alloc_size`, so its callers get pointers with the bounds asked for |
 
 ## Other changes
 
@@ -104,3 +105,4 @@ pointers become structs. Plain builds are unchanged.
 | 2026-12-01 | 5,902 | SQL functions take `sqlite3_value **__counted_by(argc) argv`; `FuncDef.xSFunc` and `xInverse` carry it (`SqlFuncStep`) |
 | 2026-12-01 | 5,680 | allocators marked `alloc_size` under Safe C; their bodies (malloc.c, mem1.c) trusted |
 | 2026-12-01 | 5,575 | `sqlite3.aDb` counted by `nDb`; attach, detach, open and `sqlite3CollapseDatabaseArray()` set the two together (`_Set`); three `aDb[sqlite3SchemaToIndex(...)]` reads split in two statements |
+| 2026-12-01 | 5,499 | `Vdbe.aMem` and `Vdbe.apCsr` counted by `nMem` and `nCursor`; `sqlite3VdbeMakeReady()` builds them in locals and sets each with its count |

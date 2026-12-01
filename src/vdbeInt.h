@@ -477,9 +477,9 @@ struct Vdbe {
   i64 nFkConstraint;      /* Number of imm. FK constraints this VM */
   i64 nStmtDefCons;       /* Number of def. constraints when stmt started */
   i64 nStmtDefImmCons;    /* Number of def. imm constraints when stmt started */
-  Mem *aMem;              /* The memory locations */
+  Mem *__counted_by(nMem) aMem; /* The memory locations */
   Mem **apArg;            /* Arguments xUpdate and xFilter vtab methods */
-  VdbeCursor **apCsr;     /* One element of this array for each open cursor */
+  VdbeCursor **__counted_by(nCursor) apCsr; /* One element for each open cursor */
   Mem *aVar;              /* Values for the OP_Variable opcode. */
 
   /* When allocating a new Vdbe object, all of the fields below should be

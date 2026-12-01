@@ -2610,17 +2610,20 @@ struct ReusableSpace {
 ** opcode array of prepared state for other memory needs of the prepared
 ** statement.
 */
+/* Trusted: carves nByte bytes out of the space left over after the opcodes */
+__unsafe
 static void *allocSpace(
   struct ReusableSpace *p,  /* Bulk memory available for allocation */
   void *pBuf,               /* Pointer to a prior allocation */
   sqlite3_int64 nByte       /* Bytes of memory needed. */
-){
+) SQLITE_ALLOC_SIZE(3){
   assert( EIGHT_BYTE_ALIGNMENT(p->pSpace) );
   if( pBuf==0 ){
     nByte = ROUND8P(nByte);
     if( nByte <= p->nFree ){
       p->nFree -= nByte;
-      pBuf = &p->pSpace[p->nFree];
+      pBuf = __unsafe_forge_bidi_indexable(u8*, p->pSpace, p->nFree+nByte)
+               + p->nFree;
     }else{
       p->nNeeded += nByte;
     }
@@ -2698,6 +2701,8 @@ void sqlite3VdbeMakeReady(
   int nArg;                      /* Max number args to xFilter or xUpdate */
   int n;                         /* Loop counter */
   struct ReusableSpace x;        /* Reusable bulk memory */
+  Mem *aMem;                     /* The memory cells, until counted */
+  VdbeCursor **apCsr;            /* The cursor slots, until counted */
 
   assert( p!=0 );
   assert( p->nOp>0 );
@@ -2754,18 +2759,19 @@ void sqlite3VdbeMakeReady(
   ** reduce the amount of memory held by a prepared statement.
   */
   x.nNeeded = 0;
-  p->aMem = allocSpace(&x, 0, nMem*sizeof(Mem));
+  aMem = allocSpace(&x, 0, nMem*sizeof(Mem));
   p->aVar = allocSpace(&x, 0, nVar*sizeof(Mem));
   p->apArg = allocSpace(&x, 0, nArg*sizeof(Mem*));
-  p->apCsr = allocSpace(&x, 0, nCursor*sizeof(VdbeCursor*));
+  apCsr = allocSpace(&x, 0, nCursor*sizeof(VdbeCursor*));
   if( x.nNeeded ){
     x.pSpace = p->pFree = sqlite3DbMallocRawNN(db, x.nNeeded);
     x.nFree = x.nNeeded;
     if( !db->mallocFailed ){
-      p->aMem = allocSpace(&x, p->aMem, nMem*sizeof(Mem));
-      p->aVar = allocSpace(&x, p->aVar, nVar*sizeof(Mem));
-      p->apArg = allocSpace(&x, p->apArg, nArg*sizeof(Mem*));
-      p->apCsr = allocSpace(&x, p->apCsr, nCursor*sizeof(VdbeCursor*));
+      /* Only what did not fit in the first pass is allocated now */
+      if( aMem==0 ) aMem = allocSpace(&x, 0, nMem*sizeof(Mem));
+      if( p->aVar==0 ) p->aVar = allocSpace(&x, 0, nVar*sizeof(Mem));
+      if( p->apArg==0 ) p->apArg = allocSpace(&x, 0, nArg*sizeof(Mem*));
+      if( apCsr==0 ) apCsr = allocSpace(&x, 0, nCursor*sizeof(VdbeCursor*));
     }
   }
 #ifdef SQLITE_DEBUG
@@ -2774,13 +2780,13 @@ void sqlite3VdbeMakeReady(
 
   if( db->mallocFailed ){
     p->nVar = 0;
-    p->nCursor = 0;
-    p->nMem = 0;
+    _Set(p->apCsr, p->nCursor, apCsr, 0);
+    _Set(p->aMem, p->nMem, aMem, 0);
   }else{
-    p->nCursor = nCursor;
+    _Set(p->apCsr, p->nCursor, apCsr, nCursor);
     p->nVar = (ynVar)nVar;
     initMemArray(p->aVar, nVar, db, MEM_Null);
-    p->nMem = nMem;
+    _Set(p->aMem, p->nMem, aMem, nMem);
     initMemArray(p->aMem, nMem, db, MEM_Undefined);
     memset(p->apCsr, 0, nCursor*sizeof(VdbeCursor*));
   }
