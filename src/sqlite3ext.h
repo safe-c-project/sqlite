@@ -95,7 +95,7 @@ struct sqlite3_api_routines {
   int  (*errcode)(sqlite3*db);
   const char * (*errmsg)(sqlite3*);
   const void * (*errmsg16)(sqlite3*);
-  int  (*exec)(sqlite3*,const char*,sqlite3_callback,void*,char**);
+  int  (*exec)(sqlite3*,const char* SQLITE_NOESCAPE,sqlite3_callback,void*,char**);
   int  (*expired)(sqlite3_stmt*);
   int  (*finalize)(sqlite3_stmt*pStmt);
   void  (*free)(void*);
@@ -120,7 +120,7 @@ struct sqlite3_api_routines {
   int  (*reset)(sqlite3_stmt*pStmt);
   void  (*result_blob)(sqlite3_context*,const void*,int,void(*)(void*));
   void  (*result_double)(sqlite3_context*,double);
-  void  (*result_error)(sqlite3_context*,const char*,int);
+  void  (*result_error)(sqlite3_context*,const char* SQLITE_NOESCAPE,int);
   void  (*result_error16)(sqlite3_context*,const void*,int);
   void  (*result_int)(sqlite3_context*,int);
   void  (*result_int64)(sqlite3_context*,sqlite_int64);
@@ -226,7 +226,7 @@ struct sqlite3_api_routines {
   sqlite3_int64 (*soft_heap_limit64)(sqlite3_int64);
   const char *(*sourceid)(void);
   int (*stmt_status)(sqlite3_stmt*,int,int);
-  int (*strnicmp)(const char*,const char*,int);
+  int (*strnicmp)(const char* SQLITE_NOESCAPE,const char* SQLITE_NOESCAPE,int);
   int (*unlock_notify)(sqlite3*,void(*)(void**,int),void*);
   int (*wal_autocheckpoint)(sqlite3*,int);
   int (*wal_checkpoint)(sqlite3*,const char*);
@@ -242,7 +242,7 @@ struct sqlite3_api_routines {
   const char *(*errstr)(int);
   int (*stmt_busy)(sqlite3_stmt*);
   int (*stmt_readonly)(sqlite3_stmt*);
-  int (*stricmp)(const char*,const char*);
+  int (*stricmp)(const char* SQLITE_NOESCAPE,const char* SQLITE_NOESCAPE);
   int (*uri_boolean)(const char*,const char*,int);
   sqlite3_int64 (*uri_int64)(const char*,const char*,sqlite3_int64);
   const char *(*uri_parameter)(const char*,const char*);
@@ -264,7 +264,7 @@ struct sqlite3_api_routines {
                         void(*)(void*));
   void (*result_text64)(sqlite3_context*,const char*,sqlite3_uint64,
                          void(*)(void*), unsigned char);
-  int (*strglob)(const char*,const char*);
+  int (*strglob)(const char* SQLITE_NOESCAPE,const char* SQLITE_NOESCAPE);
   /* Version 3.8.11 and later */
   sqlite3_value *(*value_dup)(const sqlite3_value*);
   void (*value_free)(sqlite3_value*);
@@ -275,7 +275,7 @@ struct sqlite3_api_routines {
   void (*result_subtype)(sqlite3_context*,unsigned int);
   /* Version 3.10.0 and later */
   int (*status64)(int,sqlite3_int64*,sqlite3_int64*,int);
-  int (*strlike)(const char*,const char*,unsigned int);
+  int (*strlike)(const char* SQLITE_NOESCAPE,const char* SQLITE_NOESCAPE,unsigned int);
   int (*db_cacheflush)(sqlite3*);
   /* Version 3.12.0 and later */
   int (*system_errno)(sqlite3*);
@@ -304,7 +304,7 @@ struct sqlite3_api_routines {
   void (SQLITE_CDECL*str_appendf)(sqlite3_str*, const char *zFormat, ...);
   void (*str_vappendf)(sqlite3_str*, const char *zFormat, va_list);
   void (*str_append)(sqlite3_str*, const char *zIn, int N);
-  void (*str_appendall)(sqlite3_str*, const char *zIn);
+  void (*str_appendall)(sqlite3_str*, const char *zIn SQLITE_NOESCAPE);
   void (*str_appendchar)(sqlite3_str*, int N, char C);
   void (*str_reset)(sqlite3_str*);
   int (*str_errcode)(sqlite3_str*);

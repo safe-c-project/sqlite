@@ -1342,7 +1342,7 @@ static void sqlite3StrAppend64(sqlite3_str *p, const char *z, i64 N){
 /*
 ** Append the complete text of zero-terminated string z[] to the p string.
 */
-void sqlite3_str_appendall(sqlite3_str *p, const char *z){
+void sqlite3_str_appendall(sqlite3_str *p, const char *z _Noescape){
   sqlite3_str_append(p, z, sqlite3Strlen30(z));
 }
 

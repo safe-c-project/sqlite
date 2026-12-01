@@ -107,3 +107,4 @@ pointers become structs. Plain builds are unchanged.
 | 2026-12-01 | 5,575 | `sqlite3.aDb` counted by `nDb`; attach, detach, open and `sqlite3CollapseDatabaseArray()` set the two together (`_Set`); three `aDb[sqlite3SchemaToIndex(...)]` reads split in two statements |
 | 2026-12-01 | 5,499 | `Vdbe.aMem` and `Vdbe.apCsr` counted by `nMem` and `nCursor`; `sqlite3VdbeMakeReady()` builds them in locals and sets each with its count |
 | 2026-12-01 | 5,360 | `_Noescape` on 19 more functions that only read their string parameters (`sqlite3AuthCheck`, `sqlite3CheckObjectName`, `sqlite3ErrorWithMsg`, ...) |
+| 2026-12-01 | 5,266 | `sqlite3.h` gains `SQLITE_NOESCAPE` (`_Noescape` under Safe C, nothing otherwise) on `sqlite3_stricmp`, `sqlite3_strnicmp`, `sqlite3_strglob`, `sqlite3_strlike`, `sqlite3_result_error`, `sqlite3_str_appendall`, `sqlite3_exec`, and on their entries in `sqlite3ext.h` |

@@ -91,6 +91,17 @@ extern "C" {
 #endif
 
 /*
+** SQLITE_NOESCAPE marks a pointer parameter that the function does not keep
+** after it returns.  The Safe C compiler (-fsafe-c) checks it; for any other
+** compiler it expands to nothing.
+*/
+#if defined(__SAFE_C__) && defined(_Noescape)
+# define SQLITE_NOESCAPE _Noescape
+#else
+# define SQLITE_NOESCAPE
+#endif
+
+/*
 ** These no-op macros are used in front of interfaces to mark those
 ** interfaces as either deprecated or experimental.  New applications
 ** should not use deprecated interfaces - they are supported for backwards
@@ -429,7 +440,7 @@ typedef int (*sqlite3_callback)(void*,int,char**, char**);
 */
 int sqlite3_exec(
   sqlite3*,                                  /* An open database */
-  const char *sql,                           /* SQL to be evaluated */
+  const char *sql SQLITE_NOESCAPE,                           /* SQL to be evaluated */
   int (*callback)(void*,int,char**,char**),  /* Callback function */
   void *,                                    /* 1st argument to callback */
   char **errmsg                              /* Error msg written here */
@@ -6657,7 +6668,7 @@ void sqlite3_result_blob(sqlite3_context*, const void*, int, void(*)(void*));
 void sqlite3_result_blob64(sqlite3_context*,const void*,
                            sqlite3_uint64,void(*)(void*));
 void sqlite3_result_double(sqlite3_context*, double);
-void sqlite3_result_error(sqlite3_context*, const char*, int);
+void sqlite3_result_error(sqlite3_context*, const char* SQLITE_NOESCAPE, int);
 void sqlite3_result_error16(sqlite3_context*, const void*, int);
 void sqlite3_result_error_toobig(sqlite3_context*);
 void sqlite3_result_error_nomem(sqlite3_context*);
@@ -9000,7 +9011,7 @@ void sqlite3_result_str(sqlite3_context*, sqlite3_str*, int);
 void sqlite3_str_appendf(sqlite3_str*, const char *zFormat, ...);
 void sqlite3_str_vappendf(sqlite3_str*, const char *zFormat, va_list);
 void sqlite3_str_append(sqlite3_str*, const char *zIn, int N);
-void sqlite3_str_appendall(sqlite3_str*, const char *zIn);
+void sqlite3_str_appendall(sqlite3_str*, const char *zIn SQLITE_NOESCAPE);
 void sqlite3_str_appendchar(sqlite3_str*, int N, char C);
 void sqlite3_str_reset(sqlite3_str*);
 void sqlite3_str_truncate(sqlite3_str*,int N);
@@ -10008,8 +10019,8 @@ int sqlite3_unlock_notify(
 ** strings in a case-independent fashion, using the same definition of "case
 ** independence" that SQLite uses internally when comparing identifiers.
 */
-int sqlite3_stricmp(const char *, const char *);
-int sqlite3_strnicmp(const char *, const char *, int);
+int sqlite3_stricmp(const char * SQLITE_NOESCAPE, const char * SQLITE_NOESCAPE);
+int sqlite3_strnicmp(const char * SQLITE_NOESCAPE, const char * SQLITE_NOESCAPE, int);
 
 /*
 ** CAPI3REF: String Globbing
@@ -10026,7 +10037,7 @@ int sqlite3_strnicmp(const char *, const char *, int);
 **
 ** See also: [sqlite3_strlike()].
 */
-int sqlite3_strglob(const char *zGlob, const char *zStr);
+int sqlite3_strglob(const char *zGlob SQLITE_NOESCAPE, const char *zStr SQLITE_NOESCAPE);
 
 /*
 ** CAPI3REF: String LIKE Matching
@@ -10049,7 +10060,7 @@ int sqlite3_strglob(const char *zGlob, const char *zStr);
 **
 ** See also: [sqlite3_strglob()].
 */
-int sqlite3_strlike(const char *zGlob, const char *zStr, unsigned int cEsc);
+int sqlite3_strlike(const char *zGlob SQLITE_NOESCAPE, const char *zStr SQLITE_NOESCAPE, unsigned int cEsc);
 
 /*
 ** CAPI3REF: Error Logging Interface

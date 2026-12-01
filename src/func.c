@@ -910,7 +910,7 @@ static int patternCompare(
 ** The sqlite3_strglob() interface.  Return 0 on a match (like strcmp()) and
 ** non-zero if there is no match.
 */
-int sqlite3_strglob(const char *zGlobPattern, const char *zString){
+int sqlite3_strglob(const char *zGlobPattern _Noescape, const char *zString _Noescape){
   if( zString==0 ){
     return zGlobPattern!=0;
   }else if( zGlobPattern==0 ){
@@ -924,7 +924,7 @@ int sqlite3_strglob(const char *zGlobPattern, const char *zString){
 ** The sqlite3_strlike() interface.  Return 0 on a match and non-zero for
 ** a miss - like strcmp().
 */
-int sqlite3_strlike(const char *zPattern, const char *zStr, unsigned int esc){
+int sqlite3_strlike(const char *zPattern _Noescape, const char *zStr _Noescape, unsigned int esc){
   if( zStr==0 ){
     return zPattern!=0;
   }else if( zPattern==0 ){
