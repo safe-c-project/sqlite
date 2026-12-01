@@ -1723,7 +1723,7 @@ static void renameParseCleanup(Parse *pParse){
 static void renameColumnFunc(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed) argv
 ){
   sqlite3 *db = sqlite3_context_db_handle(context);
   RenameCtx sCtx;
@@ -1973,7 +1973,7 @@ static Table *renameTriggerSrcTab(sqlite3 *db, SrcItem *pItem){
 static void renameTableFunc(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed) argv
 ){
   sqlite3 *db = sqlite3_context_db_handle(context);
   const char *zDb = (const char*)sqlite3_value_text(argv[0]);
@@ -2156,7 +2156,7 @@ static int renameQuotefixExprCb(Walker *pWalker, Expr *pExpr){
 static void renameQuotefixFunc(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed) argv
 ){
   sqlite3 *db = sqlite3_context_db_handle(context);
   char const *zDb = (const char*)sqlite3_value_text(argv[0]);
@@ -2269,7 +2269,7 @@ static void renameQuotefixFunc(
 static void renameTableTest(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed) argv
 ){
   sqlite3 *db = sqlite3_context_db_handle(context);
   char const *zDb = (const char*)sqlite3_value_text(argv[0]);
@@ -2395,7 +2395,7 @@ static int getConstraintToken(const u8 *z, int *piToken){
 static void dropColumnFunc(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed) argv
 ){
   sqlite3 *db = sqlite3_context_db_handle(context);
   int iSchema = sqlite3_value_int(argv[0]);
@@ -2793,7 +2793,7 @@ static int skipCreateTable(sqlite3_context *ctx, const u8 *zSql, int *piOff){
 static void dropConstraintFunc(
   sqlite3_context *ctx,
   int NotUsed,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed) argv
 ){
   const u8 *zSql = sqlite3_value_text(argv[0]);
   const u8 *zCons = 0;
@@ -2940,7 +2940,7 @@ static void dropConstraintFunc(
 static void addConstraintFunc(
   sqlite3_context *ctx,
   int NotUsed,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed) argv
 ){
   const u8 *zSql = sqlite3_value_text(argv[0]);
   const char *zCons = (const char*)sqlite3_value_text(argv[1]);
@@ -3111,7 +3111,7 @@ void sqlite3AlterDropConstraint(
 static void failConstraintFunc(
   sqlite3_context *ctx,
   int NotUsed,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed) argv
 ){
   const char *zText = (const char*)sqlite3_value_text(argv[0]);
   int err = sqlite3_value_int(argv[1]);
@@ -3186,7 +3186,7 @@ void sqlite3AlterSetNotNull(
 static void findConstraintFunc(
   sqlite3_context *ctx,
   int NotUsed,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed) argv
 ){
   const u8 *zSql = 0;
   const u8 *zCons = 0;
@@ -3313,7 +3313,7 @@ void sqlite3AlterAddConstraint(
 static void checkTypeFunc(
   sqlite3_context *ctx,
   int NotUsed,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed) argv
 ){
   sqlite3 *db = sqlite3_context_db_handle(ctx);
   const char *zDb = (const char*)sqlite3_value_text(argv[0]);

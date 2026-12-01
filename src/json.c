@@ -3792,7 +3792,7 @@ static char *jsonBadPathError(
 static void jsonInsertIntoBlob(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv,
+  sqlite3_value **__counted_by(argc) argv,
   int eEdit                /* JEDIT_INS, JEDIT_REPL, JEDIT_SET, JEDIT_AINS */
 ){
   int i;
@@ -4191,7 +4191,7 @@ static void jsonShowParse(JsonParse *pParse){
 static void jsonParseFunc(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   JsonParse *p;        /* The parse */
   sqlite3_str out;
@@ -4224,7 +4224,7 @@ static void jsonParseFunc(
 static void jsonQuoteFunc(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   JsonString jx;
   UNUSED_PARAMETER(argc);
@@ -4243,7 +4243,7 @@ static void jsonQuoteFunc(
 static void jsonArrayFunc(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   int i;
   JsonString jx;
@@ -4269,7 +4269,7 @@ static void jsonArrayFunc(
 static void jsonArrayLengthFunc(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   JsonParse *p;          /* The parse */
   sqlite3_int64 cnt = 0;
@@ -4334,7 +4334,7 @@ static int jsonAllAlphanum(const char *z, int n){
 static void jsonExtractFunc(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   JsonParse *p = 0;      /* The parse */
   int flags;             /* Flags associated with the function */
@@ -4652,7 +4652,7 @@ static int jsonMergePatch(
 static void jsonPatchFunc(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   JsonParse *pTarget;    /* The TARGET */
   JsonParse *pPatch;     /* The PATCH */
@@ -4688,7 +4688,7 @@ static void jsonPatchFunc(
 static void jsonObjectFunc(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   int i;
   JsonString jx;
@@ -4730,7 +4730,7 @@ static void jsonObjectFunc(
 static void jsonRemoveFunc(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   JsonParse *p;          /* The parse */
   const char *zPath = 0; /* Path of element to be removed */
@@ -4785,7 +4785,7 @@ json_remove_done:
 static void jsonReplaceFunc(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   if( argc<1 ) return;
   if( (argc&1)==0 ) {
@@ -4811,7 +4811,7 @@ static void jsonReplaceFunc(
 static void jsonSetFunc(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   int flags = SQLITE_PTR_TO_INT(sqlite3_user_data(ctx));
   int eInsType = JSON_INSERT_TYPE(flags);
@@ -4837,7 +4837,7 @@ static void jsonSetFunc(
 static void jsonTypeFunc(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   JsonParse *p;          /* The parse */
   const char *zPath = 0;
@@ -4882,7 +4882,7 @@ json_type_done:
 static void jsonPrettyFunc(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   JsonString s;          /* The output string */
   JsonPretty x;          /* Pretty printing context */
@@ -4963,7 +4963,7 @@ static void jsonPrettyFunc(
 static void jsonValidFunc(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   JsonParse *p;          /* The parse */
   u8 flags = 1;
@@ -5045,7 +5045,7 @@ static void jsonValidFunc(
 static void jsonErrorFunc(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   i64 iErrPos = 0;       /* Error position to be returned */
   JsonParse s;
@@ -5093,7 +5093,7 @@ static void jsonErrorFunc(
 static void jsonArrayStep(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   JsonString *pStr;
   UNUSED_PARAMETER(argc);
@@ -5162,7 +5162,7 @@ static void jsonArrayFinal(sqlite3_context *ctx){
 static void jsonGroupInverse(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   unsigned int i;
   int inStr = 0;
@@ -5215,7 +5215,7 @@ static void jsonGroupInverse(
 static void jsonObjectStep(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   JsonString *pStr;
   const char *z;

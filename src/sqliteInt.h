@@ -2056,15 +2056,37 @@ struct sqlite3 {
 ** The u.pHash field is used by the global built-ins.  The u.pDestructor
 ** field is used by per-connection app-def functions.
 */
+/*
+** The implementation of an SQL function, or the step or inverse of an
+** aggregate: it is called with argc values in argv.
+*/
+typedef void (*SqlFuncStep)(sqlite3_context*,int argc,
+                            sqlite3_value**__counted_by(argc));
+
+/*
+** The application's functions are declared in sqlite3.h without the bounds
+** of argv.  SQLite calls each one with argc values, so this conversion is
+** trusted to give them the type of FuncDef.xSFunc.
+*/
+#ifdef __SAFE_C__
+__unsafe static inline SqlFuncStep _Nullable sqlite3SafecFuncStep(
+  void (* _Nullable x)(sqlite3_context*,int,sqlite3_value**)
+){
+  return (SqlFuncStep)x;
+}
+#else
+# define sqlite3SafecFuncStep(X) (X)
+#endif
+
 struct FuncDef {
   i16 nArg;            /* Number of arguments.  -1 means unlimited */
   u32 funcFlags;       /* Some combination of SQLITE_FUNC_* */
   void *pUserData;     /* User data parameter */
   FuncDef *pNext;      /* Next function with same name */
-  void (*xSFunc)(sqlite3_context*,int,sqlite3_value**); /* func or agg-step */
+  SqlFuncStep xSFunc;   /* func or agg-step */
   void (*xFinalize)(sqlite3_context*);                  /* Agg finalizer */
   void (*xValue)(sqlite3_context*);                     /* Current agg value */
-  void (*xInverse)(sqlite3_context*,int,sqlite3_value**); /* inverse agg-step */
+  SqlFuncStep xInverse;                                 /* inverse agg-step */
   const char *zName;   /* SQL name of the function. */
   SQLITE_PTR_UNION {
     FuncDef *pHash;      /* Next with a different name but the same hash */
@@ -5726,11 +5748,11 @@ int sqlite3HasExplicitNulls(Parse*, ExprList*);
 int sqlite3KeyInfoIsWriteable(KeyInfo*);
 #endif
 int sqlite3CreateFunc(sqlite3 *, const char *, int, int, void *,
-  void (*)(sqlite3_context*,int,sqlite3_value **),
-  void (*)(sqlite3_context*,int,sqlite3_value **),
+  SqlFuncStep,
+  SqlFuncStep,
   void (*)(sqlite3_context*),
   void (*)(sqlite3_context*),
-  void (*)(sqlite3_context*,int,sqlite3_value **),
+  SqlFuncStep,
   FuncDestructor *pDestructor
 );
 void sqlite3NoopDestructor(void*);

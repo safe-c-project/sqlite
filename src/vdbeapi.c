@@ -1108,7 +1108,7 @@ void sqlite3VdbeValueListFree(void *pToDelete){
 */
 static int valueFromValueList(
   sqlite3_value *pVal,        /* Pointer to the ValueList object */
-  sqlite3_value **ppOut,      /* Store the next value from the list here */
+  sqlite3_value **__counted_by(n) ppOut,      /* Store the next value from the list here */
   int bNext                   /* 1 for _next(). 0 for _first() */
 ){
   int rc;

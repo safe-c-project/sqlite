@@ -1973,11 +1973,11 @@ int sqlite3CreateFunc(
   int nArg,
   int enc,
   void *pUserData,
-  void (*xSFunc)(sqlite3_context*,int,sqlite3_value **),
-  void (*xStep)(sqlite3_context*,int,sqlite3_value **),
+  SqlFuncStep xSFunc,
+  SqlFuncStep xStep,
   void (*xFinal)(sqlite3_context*),
   void (*xValue)(sqlite3_context*),
-  void (*xInverse)(sqlite3_context*,int,sqlite3_value **),
+  SqlFuncStep xInverse,
   FuncDestructor *pDestructor
 ){
   FuncDef *p;
@@ -2136,7 +2136,8 @@ static int createFunctionApi(
     pArg->pUserData = p;
   }
   rc = sqlite3CreateFunc(db, zFunc, nArg, enc, p,
-      xSFunc, xStep, xFinal, xValue, xInverse, pArg
+      sqlite3SafecFuncStep(xSFunc), sqlite3SafecFuncStep(xStep), xFinal, xValue,
+      sqlite3SafecFuncStep(xInverse), pArg
   );
   if( pArg && pArg->nRef==0 ){
     assert( rc!=SQLITE_OK || (xStep==0 && xFinal==0) );
@@ -2216,7 +2217,8 @@ int sqlite3_create_function16(
   sqlite3_mutex_enter(db->mutex);
   assert( !db->mallocFailed );
   zFunc8 = sqlite3Utf16to8(db, zFunctionName, -1, SQLITE_UTF16NATIVE);
-  rc = sqlite3CreateFunc(db, zFunc8, nArg, eTextRep, p, xSFunc,xStep,xFinal,0,0,0);
+  rc = sqlite3CreateFunc(db, zFunc8, nArg, eTextRep, p,
+         sqlite3SafecFuncStep(xSFunc), sqlite3SafecFuncStep(xStep), xFinal, 0,0,0);
   sqlite3DbFree(db, zFunc8);
   rc = sqlite3ApiExit(db, rc);
   sqlite3_mutex_leave(db->mutex);

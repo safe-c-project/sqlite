@@ -401,7 +401,7 @@ static void statAccumDestructor(void *pOld){
 static void statInit(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   StatAccum *p;
   int nCol;                       /* Number of columns in index being sampled */
@@ -702,7 +702,7 @@ static void samplePushPrevious(StatAccum *p, int iChng){
 static void statPush(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   int i;
 
@@ -818,7 +818,7 @@ static const FuncDef statPushFuncdef = {
 static void statGet(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   StatAccum *p = (StatAccum*)sqlite3_value_blob(argv[0]);
 #ifdef SQLITE_ENABLE_STAT4

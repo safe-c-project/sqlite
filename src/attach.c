@@ -91,7 +91,7 @@ static void detachTempTriggers(sqlite3 *db, Schema *pSchema){
 static void attachFunc(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed) argv
 ){
   int i;
   int rc = 0;
@@ -317,7 +317,7 @@ attach_error:
 static void detachFunc(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed) argv
 ){
   const char *zName = (const char *)sqlite3_value_text(argv[0]);
   sqlite3 *db = sqlite3_context_db_handle(context);

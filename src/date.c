@@ -1203,7 +1203,7 @@ static int parseModifier(
 static int isDate(
   sqlite3_context *context, 
   int argc, 
-  sqlite3_value **argv, 
+  sqlite3_value **__counted_by(argc) argv, 
   DateTime *p
 ){
   int i, n;
@@ -1254,7 +1254,7 @@ static int isDate(
 static void juliandayFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   DateTime x;
   if( isDate(context, argc, argv, &x)==0 ){
@@ -1272,7 +1272,7 @@ static void juliandayFunc(
 static void unixepochFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   DateTime x;
   if( isDate(context, argc, argv, &x)==0 ){
@@ -1293,7 +1293,7 @@ static void unixepochFunc(
 static void datetimeFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   DateTime x;
   if( isDate(context, argc, argv, &x)==0 ){
@@ -1353,7 +1353,7 @@ static void datetimeFunc(
 static void timeFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   DateTime x;
   if( isDate(context, argc, argv, &x)==0 ){
@@ -1395,7 +1395,7 @@ static void timeFunc(
 static void dateFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   DateTime x;
   if( isDate(context, argc, argv, &x)==0 ){
@@ -1520,7 +1520,7 @@ static void appendYear(sqlite3_str *pStr, int Y){
 static void strftimeFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   DateTime x;
   size_t i,j;
@@ -1689,7 +1689,7 @@ static void strftimeFunc(
 static void ctimeFunc(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **NotUsed2
+  sqlite3_value **__counted_by(NotUsed) NotUsed2
 ){
   UNUSED_PARAMETER2(NotUsed, NotUsed2);
   timeFunc(context, 0, 0);
@@ -1703,7 +1703,7 @@ static void ctimeFunc(
 static void cdateFunc(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **NotUsed2
+  sqlite3_value **__counted_by(NotUsed) NotUsed2
 ){
   UNUSED_PARAMETER2(NotUsed, NotUsed2);
   dateFunc(context, 0, 0);
@@ -1729,7 +1729,7 @@ static void cdateFunc(
 static void timediffFunc(
   sqlite3_context *context,
   int NotUsed1,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed1) argv
 ){
   char sign;
   int Y, M;
@@ -1826,7 +1826,7 @@ static void timediffFunc(
 static void ctimestampFunc(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **NotUsed2
+  sqlite3_value **__counted_by(NotUsed) NotUsed2
 ){
   UNUSED_PARAMETER2(NotUsed, NotUsed2);
   datetimeFunc(context, 0, 0);
@@ -1848,7 +1848,7 @@ static void ctimestampFunc(
 static void currentTimeFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   time_t t;
   char *zFormat = (char *)sqlite3_user_data(context);
@@ -1888,7 +1888,7 @@ static void currentTimeFunc(
 static void datedebugFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   DateTime x;
   if( isDate(context, argc, argv, &x)==0 ){

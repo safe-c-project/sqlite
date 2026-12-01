@@ -147,7 +147,7 @@
 static void row_numberStepFunc(
   sqlite3_context *pCtx,
   int nArg,
-  sqlite3_value **apArg
+  sqlite3_value **__counted_by(nArg) apArg
 ){
   i64 *p = (i64*)sqlite3_aggregate_context(pCtx, sizeof(*p));
   if( p ) (*p)++;
@@ -178,7 +178,7 @@ struct CallCount {
 static void dense_rankStepFunc(
   sqlite3_context *pCtx,
   int nArg,
-  sqlite3_value **apArg
+  sqlite3_value **__counted_by(nArg) apArg
 ){
   struct CallCount *p;
   p = (struct CallCount*)sqlite3_aggregate_context(pCtx, sizeof(*p));
@@ -210,7 +210,7 @@ struct NthValueCtx {
 static void nth_valueStepFunc(
   sqlite3_context *pCtx,
   int nArg,
-  sqlite3_value **apArg
+  sqlite3_value **__counted_by(nArg) apArg
 ){
   struct NthValueCtx *p;
   p = (struct NthValueCtx*)sqlite3_aggregate_context(pCtx, sizeof(*p));
@@ -263,7 +263,7 @@ static void nth_valueFinalizeFunc(sqlite3_context *pCtx){
 static void first_valueStepFunc(
   sqlite3_context *pCtx,
   int nArg,
-  sqlite3_value **apArg
+  sqlite3_value **__counted_by(nArg) apArg
 ){
   struct NthValueCtx *p;
   p = (struct NthValueCtx*)sqlite3_aggregate_context(pCtx, sizeof(*p));
@@ -297,7 +297,7 @@ static void first_valueFinalizeFunc(sqlite3_context *pCtx){
 static void rankStepFunc(
   sqlite3_context *pCtx,
   int nArg,
-  sqlite3_value **apArg
+  sqlite3_value **__counted_by(nArg) apArg
 ){
   struct CallCount *p;
   p = (struct CallCount*)sqlite3_aggregate_context(pCtx, sizeof(*p));
@@ -328,7 +328,7 @@ static void rankValueFunc(sqlite3_context *pCtx){
 static void percent_rankStepFunc(
   sqlite3_context *pCtx,
   int nArg,
-  sqlite3_value **apArg
+  sqlite3_value **__counted_by(nArg) apArg
 ){
   struct CallCount *p;
   UNUSED_PARAMETER(nArg); assert( nArg==0 );
@@ -341,7 +341,7 @@ static void percent_rankStepFunc(
 static void percent_rankInvFunc(
   sqlite3_context *pCtx,
   int nArg,
-  sqlite3_value **apArg
+  sqlite3_value **__counted_by(nArg) apArg
 ){
   struct CallCount *p;
   UNUSED_PARAMETER(nArg); assert( nArg==0 );
@@ -374,7 +374,7 @@ static void percent_rankValueFunc(sqlite3_context *pCtx){
 static void cume_distStepFunc(
   sqlite3_context *pCtx,
   int nArg,
-  sqlite3_value **apArg
+  sqlite3_value **__counted_by(nArg) apArg
 ){
   struct CallCount *p;
   UNUSED_PARAMETER(nArg); assert( nArg==0 );
@@ -387,7 +387,7 @@ static void cume_distStepFunc(
 static void cume_distInvFunc(
   sqlite3_context *pCtx,
   int nArg,
-  sqlite3_value **apArg
+  sqlite3_value **__counted_by(nArg) apArg
 ){
   struct CallCount *p;
   UNUSED_PARAMETER(nArg); assert( nArg==0 );
@@ -424,7 +424,7 @@ struct NtileCtx {
 static void ntileStepFunc(
   sqlite3_context *pCtx,
   int nArg,
-  sqlite3_value **apArg
+  sqlite3_value **__counted_by(nArg) apArg
 ){
   struct NtileCtx *p;
   assert( nArg==1 ); UNUSED_PARAMETER(nArg);
@@ -444,7 +444,7 @@ static void ntileStepFunc(
 static void ntileInvFunc(
   sqlite3_context *pCtx,
   int nArg,
-  sqlite3_value **apArg
+  sqlite3_value **__counted_by(nArg) apArg
 ){
   struct NtileCtx *p;
   assert( nArg==1 ); UNUSED_PARAMETER(nArg);
@@ -491,7 +491,7 @@ struct LastValueCtx {
 static void last_valueStepFunc(
   sqlite3_context *pCtx,
   int nArg,
-  sqlite3_value **apArg
+  sqlite3_value **__counted_by(nArg) apArg
 ){
   struct LastValueCtx *p;
   UNUSED_PARAMETER(nArg);
@@ -509,7 +509,7 @@ static void last_valueStepFunc(
 static void last_valueInvFunc(
   sqlite3_context *pCtx,
   int nArg,
-  sqlite3_value **apArg
+  sqlite3_value **__counted_by(nArg) apArg
 ){
   struct LastValueCtx *p;
   UNUSED_PARAMETER(nArg);
@@ -572,7 +572,7 @@ static const char lagName[] =          "lag";
 static void noopStepFunc(    /*NO_TEST*/
   sqlite3_context *p,        /*NO_TEST*/
   int n,                     /*NO_TEST*/
-  sqlite3_value **a          /*NO_TEST*/
+  sqlite3_value **__counted_by(n) a          /*NO_TEST*/
 ){                           /*NO_TEST*/
   UNUSED_PARAMETER(p);       /*NO_TEST*/
   UNUSED_PARAMETER(n);       /*NO_TEST*/

@@ -73,6 +73,7 @@ pointers become structs. Plain builds are unchanged.
 | Site | Why |
 |---|---|
 | `sqlite3SafecTransient()` (sqliteInt.h) | `SQLITE_TRANSIENT` is the integer -1 made into a function pointer; it is compared against, never called |
+| `sqlite3SafecFuncStep()` (sqliteInt.h) | the application's SQL functions are declared in sqlite3.h without the bounds of `argv`; SQLite calls each with `argc` values. Used where they enter: `sqlite3_create_function*()`, `sqlite3_create_function16()`, and a virtual table's `xFindFunction` (vtab.c) |
 
 ## Other changes
 
@@ -91,3 +92,4 @@ pointers become structs. Plain builds are unchanged.
 | 2026-12-01 | 6,596 | unions that hold pointers are structs under `SQLITE_SAFEC_LAYOUT` (all but `VdbeOp.p4`) |
 | 2026-12-01 | 6,247 | parser: `yylhsminor` declared outside the switch under the layout |
 | 2026-12-01 | 5,974 | `_Noescape` on the string parameters of 22 internal functions that only read them (`sqlite3StrICmp`, `sqlite3FindTable`, `sqlite3AtoF`, ...) |
+| 2026-12-01 | 5,902 | SQL functions take `sqlite3_value **__counted_by(argc) argv`; `FuncDef.xSFunc` and `xInverse` carry it (`SqlFuncStep`) |

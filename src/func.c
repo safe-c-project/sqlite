@@ -49,7 +49,7 @@ static void sqlite3SkipAccumulatorLoad(sqlite3_context *context){
 static void minmaxFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   int i;
   int mask;    /* 0 for min() or 0xffffffff for max() */
@@ -79,7 +79,7 @@ static void minmaxFunc(
 static void typeofFunc(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed) argv
 ){
   static const char *azType[] = { "integer", "real", "text", "blob", "null" };
   int i = sqlite3_value_type(argv[0]) - 1;
@@ -104,7 +104,7 @@ static void typeofFunc(
 static void subtypeFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   UNUSED_PARAMETER(argc);
   sqlite3_result_int(context, sqlite3_value_subtype(argv[0]));
@@ -116,7 +116,7 @@ static void subtypeFunc(
 static void lengthFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   assert( argc==1 );
   UNUSED_PARAMETER(argc);
@@ -159,7 +159,7 @@ static void lengthFunc(
 static void bytelengthFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   assert( argc==1 );
   UNUSED_PARAMETER(argc);
@@ -195,7 +195,7 @@ static void bytelengthFunc(
 ** IMP: R-23979-26855 The abs(X) function returns the absolute value of
 ** the numeric argument X.
 */
-static void absFunc(sqlite3_context *context, int argc, sqlite3_value **argv){
+static void absFunc(sqlite3_context *context, int argc, sqlite3_value **__counted_by(argc) argv){
   assert( argc==1 );
   UNUSED_PARAMETER(argc);
   switch( sqlite3_value_type(argv[0]) ){
@@ -247,7 +247,7 @@ static void absFunc(sqlite3_context *context, int argc, sqlite3_value **argv){
 static void instrFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   const unsigned char *zHaystack;
   const unsigned char *zNeedle;
@@ -315,7 +315,7 @@ endInstrOOM:
 static void printfFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   PrintfArguments x;
   StrAccum str;
@@ -356,7 +356,7 @@ static SQLITE_INLINE int containsNulOrNonAscii(u64 word){
 static void substrFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   const unsigned char *z;
   const unsigned char *z2;
@@ -482,7 +482,7 @@ static void substrFunc(
 ** Implementation of the round() function
 */
 #ifndef SQLITE_OMIT_FLOATING_POINT
-static void roundFunc(sqlite3_context *context, int argc, sqlite3_value **argv){
+static void roundFunc(sqlite3_context *context, int argc, sqlite3_value **__counted_by(argc) argv){
   i64 n = 0;
   double r;
   char *zBuf;
@@ -542,7 +542,7 @@ static void *contextMalloc(sqlite3_context *context, i64 nByte){
 /*
 ** Implementation of the upper() and lower() SQL functions.
 */
-static void upperFunc(sqlite3_context *context, int argc, sqlite3_value **argv){
+static void upperFunc(sqlite3_context *context, int argc, sqlite3_value **__counted_by(argc) argv){
   char *z1;
   const char *z2;
   int i, n;
@@ -561,7 +561,7 @@ static void upperFunc(sqlite3_context *context, int argc, sqlite3_value **argv){
     }
   }
 }
-static void lowerFunc(sqlite3_context *context, int argc, sqlite3_value **argv){
+static void lowerFunc(sqlite3_context *context, int argc, sqlite3_value **__counted_by(argc) argv){
   char *z1;
   const char *z2;
   int i, n;
@@ -597,7 +597,7 @@ static void lowerFunc(sqlite3_context *context, int argc, sqlite3_value **argv){
 static void randomFunc(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **NotUsed2
+  sqlite3_value **__counted_by(NotUsed) NotUsed2
 ){
   sqlite_int64 r;
   UNUSED_PARAMETER2(NotUsed, NotUsed2);
@@ -623,7 +623,7 @@ static void randomFunc(
 static void randomBlob(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   sqlite3_int64 n;
   unsigned char *p;
@@ -647,7 +647,7 @@ static void randomBlob(
 static void last_insert_rowid(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **NotUsed2
+  sqlite3_value **__counted_by(NotUsed) NotUsed2
 ){
   sqlite3 *db = sqlite3_context_db_handle(context);
   UNUSED_PARAMETER2(NotUsed, NotUsed2);
@@ -667,7 +667,7 @@ static void last_insert_rowid(
 static void changes(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **NotUsed2
+  sqlite3_value **__counted_by(NotUsed) NotUsed2
 ){
   sqlite3 *db = sqlite3_context_db_handle(context);
   UNUSED_PARAMETER2(NotUsed, NotUsed2);
@@ -681,7 +681,7 @@ static void changes(
 static void total_changes(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **NotUsed2
+  sqlite3_value **__counted_by(NotUsed) NotUsed2
 ){
   sqlite3 *db = sqlite3_context_db_handle(context);
   UNUSED_PARAMETER2(NotUsed, NotUsed2);
@@ -959,7 +959,7 @@ int sqlite3_like_count = 0;
 static void likeFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   const unsigned char *zA, *zB;
   u32 escape;
@@ -1030,7 +1030,7 @@ static void likeFunc(
 static void nullifFunc(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed) argv
 ){
   CollSeq *pColl = sqlite3GetFuncCollSeq(context);
   UNUSED_PARAMETER(NotUsed);
@@ -1046,7 +1046,7 @@ static void nullifFunc(
 static void versionFunc(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **NotUsed2
+  sqlite3_value **__counted_by(NotUsed) NotUsed2
 ){
   UNUSED_PARAMETER2(NotUsed, NotUsed2);
   /* IMP: R-48699-48617 This function is an SQL wrapper around the
@@ -1062,7 +1062,7 @@ static void versionFunc(
 static void sourceidFunc(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **NotUsed2
+  sqlite3_value **__counted_by(NotUsed) NotUsed2
 ){
   UNUSED_PARAMETER2(NotUsed, NotUsed2);
   /* IMP: R-24470-31136 This function is an SQL wrapper around the
@@ -1078,7 +1078,7 @@ static void sourceidFunc(
 static void errlogFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   UNUSED_PARAMETER(argc);
   UNUSED_PARAMETER(context);
@@ -1094,7 +1094,7 @@ static void errlogFunc(
 static void compileoptionusedFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   const char *zOptName;
   assert( argc==1 );
@@ -1118,7 +1118,7 @@ static void compileoptionusedFunc(
 static void compileoptiongetFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   i64 n;
   const char *zRes;
@@ -1232,7 +1232,7 @@ static int isNHex(const char *z, int N, u32 *pVal){
 static void unistrFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   char *zOut;
   const char *zIn;
@@ -1313,7 +1313,7 @@ unistr_error:
 ** implemented instead.  The difference is that UNISTR_QUOTE() uses the
 ** UNISTR() function to escape control characters.
 */
-static void quoteFunc(sqlite3_context *context, int argc, sqlite3_value **argv){
+static void quoteFunc(sqlite3_context *context, int argc, sqlite3_value **__counted_by(argc) argv){
   sqlite3_str str;
   sqlite3 *db = sqlite3_context_db_handle(context);
   assert( argc==1 );
@@ -1330,7 +1330,7 @@ static void quoteFunc(sqlite3_context *context, int argc, sqlite3_value **argv){
 static void unicodeFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   const unsigned char *z = sqlite3_value_text(argv[0]);
   (void)argc;
@@ -1345,7 +1345,7 @@ static void unicodeFunc(
 static void charFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   unsigned char *z, *zOut;
   int i;
@@ -1387,7 +1387,7 @@ static void charFunc(
 static void hexFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   int i, n;
   const unsigned char *pBlob;
@@ -1449,7 +1449,7 @@ static int strContainsChar(const u8 *zStr, int nStr, u32 ch){
 static void unhexFunc(
   sqlite3_context *pCtx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   const u8 *zPass = (const u8*)"";
   int nPass = 0;
@@ -1506,7 +1506,7 @@ static void unhexFunc(
 static void zeroblobFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   i64 n;
   int rc;
@@ -1529,7 +1529,7 @@ static void zeroblobFunc(
 static void replaceFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   const unsigned char *zStr;        /* The input string A */
   const unsigned char *zPattern;    /* The pattern string B */
@@ -1622,7 +1622,7 @@ static void replaceFunc(
 static void trimFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   const unsigned char *zIn;         /* Input string */
   const unsigned char *zCharSet;    /* Set of characters to trim */
@@ -1709,7 +1709,7 @@ static void trimFunc(
 static void concatFuncCore(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv,
+  sqlite3_value **__counted_by(argc) argv,
   int nSep,
   const char *zSep
 ){
@@ -1754,7 +1754,7 @@ static void concatFuncCore(
 static void concatFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   concatFuncCore(context, argc, argv, 0, "");
 }
@@ -1769,7 +1769,7 @@ static void concatFunc(
 static void concatwsFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   int nSep = sqlite3_value_bytes(argv[0]);
   const char *zSep = (const char*)sqlite3_value_text(argv[0]);
@@ -1791,7 +1791,7 @@ static void concatwsFunc(
 static void unknownFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   /* no-op */
   (void)context;
@@ -1815,7 +1815,7 @@ static void unknownFunc(
 static void soundexFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   char zResult[8];
   const u8 *zIn;
@@ -1869,7 +1869,7 @@ static void soundexFunc(
 static void oomFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   sqlite3 *db = sqlite3_context_db_handle(context);
   sqlite3OomFault(db);
@@ -1880,7 +1880,7 @@ static void oomFunc(
 /*
 ** A function that loads a shared-library extension then returns NULL.
 */
-static void loadExt(sqlite3_context *context, int argc, sqlite3_value **argv){
+static void loadExt(sqlite3_context *context, int argc, sqlite3_value **__counted_by(argc) argv){
   const char *zFile = (const char *)sqlite3_value_text(argv[0]);
   const char *zProc;
   sqlite3 *db = sqlite3_context_db_handle(context);
@@ -1985,7 +1985,7 @@ static void kahanBabuskaNeumaierInit(
 ** value.  TOTAL never fails, but SUM might throw an exception if
 ** it overflows an integer.
 */
-static void sumStep(sqlite3_context *context, int argc, sqlite3_value **argv){
+static void sumStep(sqlite3_context *context, int argc, sqlite3_value **__counted_by(argc) argv){
   SumCtx *p;
   int type;
   assert( argc==1 );
@@ -2044,7 +2044,7 @@ static void sumRecoverFromOverflow(SumCtx *p){
   }
 }
 
-static void sumInverse(sqlite3_context *context, int argc, sqlite3_value**argv){
+static void sumInverse(sqlite3_context *context, int argc, sqlite3_value**__counted_by(argc) argv){
   SumCtx *p;
   int type;
   assert( argc==1 );
@@ -2147,7 +2147,7 @@ struct CountCtx {
 /*
 ** Routines to implement the count() aggregate function.
 */
-static void countStep(sqlite3_context *context, int argc, sqlite3_value **argv){
+static void countStep(sqlite3_context *context, int argc, sqlite3_value **__counted_by(argc) argv){
   CountCtx *p;
   p = sqlite3_aggregate_context(context, sizeof(*p));
   if( (argc==0 || SQLITE_NULL!=sqlite3_value_type(argv[0])) && p ){
@@ -2169,7 +2169,7 @@ static void countFinalize(sqlite3_context *context){
   sqlite3_result_int64(context, p ? p->n : 0);
 }
 #ifndef SQLITE_OMIT_WINDOWFUNC
-static void countInverse(sqlite3_context *ctx, int argc, sqlite3_value **argv){
+static void countInverse(sqlite3_context *ctx, int argc, sqlite3_value **__counted_by(argc) argv){
   CountCtx *p;
   p = sqlite3_aggregate_context(ctx, sizeof(*p));
   /* p is always non-NULL since countStep() will have been called first */
@@ -2190,7 +2190,7 @@ static void countInverse(sqlite3_context *ctx, int argc, sqlite3_value **argv){
 static void minmaxStep(
   sqlite3_context *context,
   int NotUsed,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(NotUsed) argv
 ){
   Mem *pArg  = (Mem *)argv[0];
   Mem *pBest;
@@ -2277,7 +2277,7 @@ typedef struct {
 static void groupConcatStep(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   const char *zVal;
   GroupConcatCtx *pGCC;
@@ -2348,7 +2348,7 @@ static void groupConcatStep(
 static void groupConcatInverse(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   GroupConcatCtx *pGCC;
   assert( argc==1 || argc==2 );
@@ -2545,7 +2545,7 @@ int sqlite3IsLikeFunction(sqlite3 *db, Expr *pExpr, int *pIsNocase, char *aWc){
 static void ceilingFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   assert( argc==1 );
   switch( sqlite3_value_numeric_type(argv[0]) ){
@@ -2595,7 +2595,7 @@ static double xFloor(double x){ return floor(x); }
 static void logFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   double x, b, ans;
   assert( argc==1 || argc==2 );
@@ -2651,7 +2651,7 @@ static double radToDeg(double x){ return x*(180.0/M_PI); }
 static void math1Func(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   int type0;
   double v0, ans;
@@ -2673,7 +2673,7 @@ static void math1Func(
 static void math2Func(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   int type0, type1;
   double v0, v1, ans;
@@ -2696,7 +2696,7 @@ static void math2Func(
 static void piFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   assert( argc==0 );
   (void)argv;
@@ -2711,7 +2711,7 @@ static void piFunc(
 static void signFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   int type0;
   double x;
@@ -2916,7 +2916,7 @@ static void percentError(sqlite3_context *pCtx, const char *zFormat, ...){
 ** The "step" function for percentile(Y,P) is called once for each
 ** input row.
 */
-static void percentStep(sqlite3_context *pCtx, int argc, sqlite3_value **argv){
+static void percentStep(sqlite3_context *pCtx, int argc, sqlite3_value **__counted_by(argc) argv){
   Percentile *p;
   double rPct;
   int eType;
@@ -3129,7 +3129,7 @@ static void percentSort(
 ** The "inverse" function for percentile(Y,P) is called to remove a
 ** row that was previously inserted by "step".
 */
-static void percentInverse(sqlite3_context *pCtx,int argc,sqlite3_value **argv){
+static void percentInverse(sqlite3_context *pCtx,int argc,sqlite3_value **__counted_by(argc) argv){
   Percentile *p;
   int eType;
   double y;
@@ -3238,7 +3238,7 @@ static void percentValue(sqlite3_context *pCtx){
 static void filestatFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   sqlite3 *db = sqlite3_context_db_handle(context);
   const char *zDbName;
@@ -3290,7 +3290,7 @@ static void filestatFunc(
 static void walstatFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   sqlite3 *db = sqlite3_context_db_handle(context);
   const char *zDbName;
@@ -3336,7 +3336,7 @@ static void walstatFunc(
 static void fpdecodeFunc(
   sqlite3_context *context,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   FpDecode s;
   double x;
@@ -3381,7 +3381,7 @@ static void fpdecodeFunc(
 static void parseuriFunc(
   sqlite3_context *ctx,
   int argc,
-  sqlite3_value **argv
+  sqlite3_value **__counted_by(argc) argv
 ){
   sqlite3_str *pResult;
   const char *zVfs;
