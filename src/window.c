@@ -631,7 +631,7 @@ void sqlite3WindowFunctions(void){
   sqlite3InsertBuiltinFuncs(aWindowFuncs, ArraySize(aWindowFuncs));
 }
 
-static Window *windowFind(Parse *pParse, Window *pList, const char *zName){
+static Window *windowFind(Parse *pParse, Window *pList, const char *zName _Noescape){
   Window *p;
   for(p=pList; p; p=p->pNextWin){
     if( sqlite3StrICmp(p->zName, zName)==0 ) break;

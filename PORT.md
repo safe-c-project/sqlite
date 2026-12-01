@@ -106,3 +106,4 @@ pointers become structs. Plain builds are unchanged.
 | 2026-12-01 | 5,680 | allocators marked `alloc_size` under Safe C; their bodies (malloc.c, mem1.c) trusted |
 | 2026-12-01 | 5,575 | `sqlite3.aDb` counted by `nDb`; attach, detach, open and `sqlite3CollapseDatabaseArray()` set the two together (`_Set`); three `aDb[sqlite3SchemaToIndex(...)]` reads split in two statements |
 | 2026-12-01 | 5,499 | `Vdbe.aMem` and `Vdbe.apCsr` counted by `nMem` and `nCursor`; `sqlite3VdbeMakeReady()` builds them in locals and sets each with its count |
+| 2026-12-01 | 5,360 | `_Noescape` on 19 more functions that only read their string parameters (`sqlite3AuthCheck`, `sqlite3CheckObjectName`, `sqlite3ErrorWithMsg`, ...) |

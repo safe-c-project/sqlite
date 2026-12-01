@@ -49,7 +49,7 @@ static int resolveAttachExpr(NameContext *pName, Expr *pExpr)
 ** Return true if zName points to a name that may be used to refer to
 ** database iDb attached to handle db.
 */
-int sqlite3DbIsNamed(sqlite3 *db, int iDb, const char *zName){
+int sqlite3DbIsNamed(sqlite3 *db, int iDb, const char *zName _Noescape){
   return (
       sqlite3StrICmp(db->aDb[iDb].zDbSName, zName)==0
    || (iDb==0 && sqlite3StrICmp("main", zName)==0)

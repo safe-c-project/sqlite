@@ -1022,7 +1022,7 @@ static int jsonIs4Hex(const char *z){
 ** In addition, comments between '/', '*' and '*', '/' and
 ** from '/', '/' to end-of-line are also considered to be whitespace.
 */
-static int json5Whitespace(const char *zIn){
+static int json5Whitespace(const char *zIn _Noescape){
   int n = 0;
   const u8 *z = (u8*)zIn;
   while( 1 /*exit by "goto whitespace_done"*/ ){

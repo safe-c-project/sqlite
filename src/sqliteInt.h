@@ -5395,13 +5395,13 @@ void sqlite3PrngRestoreState(void);
 #endif
 void sqlite3RollbackAll(sqlite3*,int);
 void sqlite3CodeVerifySchema(Parse*, int);
-void sqlite3CodeVerifyNamedSchema(Parse*, const char *zDb);
+void sqlite3CodeVerifyNamedSchema(Parse*, const char *zDb _Noescape);
 void sqlite3BeginTransaction(Parse*, int);
 void sqlite3EndTransaction(Parse*,int);
 void sqlite3Savepoint(Parse*, int, Token*);
 void sqlite3CloseSavepoints(sqlite3 *);
 void sqlite3LeaveMutexAndCloseZombie(sqlite3*);
-u32 sqlite3IsTrueOrFalse(const char*);
+u32 sqlite3IsTrueOrFalse(const char* _Noescape);
 int sqlite3ExprIdToTrueFalse(Expr*);
 int sqlite3ExprTruthValue(const Expr*);
 int sqlite3ExprIsConstant(Parse*,Expr*);
@@ -5516,17 +5516,18 @@ void sqlite3CreateForeignKey(Parse*, ExprList*, Token*, ExprList*, int);
 void sqlite3DeferForeignKey(Parse*, int);
 #ifndef SQLITE_OMIT_AUTHORIZATION
   void sqlite3AuthRead(Parse*,Expr*,Schema*,SrcList*);
-  int sqlite3AuthCheck(Parse*,int, const char*, const char*, const char*);
+  int sqlite3AuthCheck(Parse*,int, const char* _Noescape, const char* _Noescape,
+                       const char* _Noescape);
   void sqlite3AuthContextPush(Parse*, AuthContext*, const char*);
   void sqlite3AuthContextPop(AuthContext*);
-  int sqlite3AuthReadCol(Parse*, const char *, const char *, int);
+  int sqlite3AuthReadCol(Parse*, const char * _Noescape, const char * _Noescape, int);
 #else
 # define sqlite3AuthRead(a,b,c,d)
 # define sqlite3AuthCheck(a,b,c,d,e)    SQLITE_OK
 # define sqlite3AuthContextPush(a,b,c)
 # define sqlite3AuthContextPop(a)  ((void)(a))
 #endif
-int sqlite3DbIsNamed(sqlite3 *db, int iDb, const char *zName);
+int sqlite3DbIsNamed(sqlite3 *db, int iDb, const char *zName _Noescape);
 void sqlite3Attach(Parse*, Expr*, Expr*, Expr*);
 void sqlite3Detach(Parse*, Expr*);
 void sqlite3FixInit(DbFixer*, Parse*, int, const char*, const Token*);
@@ -5545,7 +5546,7 @@ int sqlite3Atoi(const char* _Noescape);
 #ifndef SQLITE_OMIT_UTF16
 int sqlite3Utf16ByteLen(const void *pData, int nByte, int nChar);
 #endif
-int sqlite3Utf8CharLen(const char *pData, int nByte);
+int sqlite3Utf8CharLen(const char *pData _Noescape, int nByte);
 u32 sqlite3Utf8Read(const u8**);
 int sqlite3Utf8ReadLimited(const u8*, int, u32*);
 LogEst sqlite3LogEst(u64);
@@ -5590,7 +5591,7 @@ char sqlite3ExprAffinity(const Expr *pExpr);
 int sqlite3ExprDataType(const Expr *pExpr);
 int sqlite3Atoi64(const char* _Noescape, i64*, int, u8);
 int sqlite3DecOrHexToI64(const char* _Noescape, i64*);
-void sqlite3ErrorWithMsg(sqlite3*, int, const char*,...);
+void sqlite3ErrorWithMsg(sqlite3*, int, const char* _Noescape,...);
 void sqlite3Error(sqlite3*,int);
 void sqlite3ErrorClear(sqlite3*);
 void sqlite3SystemError(sqlite3*,int);
@@ -5630,12 +5631,12 @@ CollSeq *sqlite3ExprCollSeq(Parse *pParse, const Expr *pExpr);
 CollSeq *sqlite3ExprNNCollSeq(Parse *pParse, const Expr *pExpr);
 int sqlite3ExprCollSeqMatch(Parse*,const Expr*,const Expr*);
 Expr *sqlite3ExprAddCollateToken(Parse *pParse, Expr*, const Token*, int);
-Expr *sqlite3ExprAddCollateString(Parse*,Expr*,const char*);
+Expr *sqlite3ExprAddCollateString(Parse*,Expr*,const char* _Noescape);
 Expr *sqlite3ExprSkipCollate(Expr*);
 Expr *sqlite3ExprSkipCollateAndLikely(Expr*);
 int sqlite3CheckCollSeq(Parse *, CollSeq *);
 int sqlite3WritableSchema(sqlite3*);
-int sqlite3CheckObjectName(Parse*,const char*,const char*,const char*,const char*);
+int sqlite3CheckObjectName(Parse*,const char* _Noescape,const char* _Noescape,const char* _Noescape,const char*);
 void sqlite3VdbeSetChanges(sqlite3 *, i64);
 int sqlite3AddInt64(i64*,i64);
 int sqlite3SubInt64(i64*,i64);
@@ -5646,7 +5647,7 @@ void sqlite3FileSuffix3(const char*, char*);
 #else
 # define sqlite3FileSuffix3(X,Y)
 #endif
-u8 sqlite3GetBoolean(const char *z,u8);
+u8 sqlite3GetBoolean(const char *z _Noescape,u8);
 
 const void *sqlite3ValueText(sqlite3_value*, u8);
 int sqlite3ValueIsOfClass(const sqlite3_value*, void(*)(void*));
@@ -5718,7 +5719,7 @@ int sqlite3MatchEName(
   int*
 );
 Bitmask sqlite3ExprColUsed(Expr*);
-u8 sqlite3StrIHash(const char*);
+u8 sqlite3StrIHash(const char* _Noescape);
 int sqlite3ResolveExprNames(NameContext*, Expr*);
 int sqlite3ResolveExprListNames(NameContext*, ExprList*);
 void sqlite3ResolveSelectNames(Parse*, Select*, NameContext*);
@@ -5870,7 +5871,8 @@ void sqlite3AutoLoadExtensions(sqlite3*);
 #endif
 int sqlite3ReadOnlyShadowTables(sqlite3 *db);
 #ifndef SQLITE_OMIT_VIRTUALTABLE
-  int sqlite3ShadowTableName(sqlite3 *db, const char *zName, const char *zDb);
+  int sqlite3ShadowTableName(sqlite3 *db, const char *zName _Noescape,
+                             const char *zDb _Noescape);
   int sqlite3IsShadowTableOf(sqlite3*,Table*,const char*);
   void sqlite3MarkAllShadowTablesOf(sqlite3*, Table*);
   void sqlite3VtabEponymousTableClearAll(sqlite3*);

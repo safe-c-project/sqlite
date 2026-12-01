@@ -103,8 +103,8 @@ static void sqliteAuthBadReturnCode(Parse *pParse){
 */
 int sqlite3AuthReadCol(
   Parse *pParse,                  /* The parser context */
-  const char *zTab,               /* Table name */
-  const char *zCol,               /* Column name */
+  const char *zTab _Noescape,               /* Table name */
+  const char *zCol _Noescape,               /* Column name */
   int iDb                         /* Index of containing database. */
 ){
   sqlite3 *db = pParse->db;          /* Database handle */
@@ -238,9 +238,9 @@ static int SQLITE_NOINLINE realAuthCheck(
 int sqlite3AuthCheck(
   Parse *pParse,
   int code,
-  const char *zArg1,
-  const char *zArg2,
-  const char *zArg3
+  const char *zArg1 _Noescape,
+  const char *zArg2 _Noescape,
+  const char *zArg3 _Noescape
 ){
   if( pParse->db->xAuth!=0 && pParse->db->init.busy==0 ){
     return realAuthCheck(pParse,code,zArg1,zArg2,zArg3);

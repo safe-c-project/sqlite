@@ -1120,9 +1120,9 @@ int sqlite3WritableSchema(sqlite3 *db){
 */
 int sqlite3CheckObjectName(
   Parse *pParse,            /* Parsing context */
-  const char *zName,        /* Name of the object to check */
-  const char *zType,        /* Type of this object */
-  const char *zTblName,     /* Parent table name for triggers and indexes */
+  const char *zName _Noescape,        /* Name of the object to check */
+  const char *zType _Noescape,        /* Type of this object */
+  const char *zTblName _Noescape,     /* Parent table name for triggers and indexes */
   const char *zDb           /* Schema in which the object will be created */
 ){
   sqlite3 *db = pParse->db;
@@ -2694,7 +2694,7 @@ void sqlite3MarkAllShadowTablesOf(sqlite3 *db, Table *pTab){
 ** (for example, a TEMP table) must not hide a same-named virtual table
 ** in another schema.
 */
-int sqlite3ShadowTableName(sqlite3 *db, const char *zName, const char *zDb){
+int sqlite3ShadowTableName(sqlite3 *db, const char *zName _Noescape, const char *zDb _Noescape){
   const char *zTail;            /* Pointer to the last "_" in zName */
   Table *pTab;                  /* Table that zName is a shadow of */
   char *zCopy;                  /* Transient copy of zName after last "_" */
@@ -5532,7 +5532,7 @@ void sqlite3CodeVerifySchema(Parse *pParse, int iDb){
 ** If argument zDb is NULL, then call sqlite3CodeVerifySchema() for each
 ** attached database. Otherwise, invoke it for the database named zDb only.
 */
-void sqlite3CodeVerifyNamedSchema(Parse *pParse, const char *zDb){
+void sqlite3CodeVerifyNamedSchema(Parse *pParse, const char *zDb _Noescape){
   sqlite3 *db = pParse->db;
   int i;
   for(i=0; i<db->nDb; i++){

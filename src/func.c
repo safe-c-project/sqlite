@@ -1205,7 +1205,7 @@ void sqlite3QuoteValue(StrAccum *pStr, sqlite3_value *pValue, int bEscape){
 ** a decoding of those digits into *pVal.  Or return false if any
 ** one of the first N characters in z[] is not a hexadecimal digit.
 */
-static int isNHex(const char *z, int N, u32 *pVal){
+static int isNHex(const char *z _Noescape, int N, u32 *pVal){
   int i;
   u32 v = 0;
   for(i=0; i<N; i++){

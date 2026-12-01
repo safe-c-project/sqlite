@@ -94,7 +94,7 @@ static u8 getSafetyLevel(const char *z, int omitFull, u8 dflt){
 /*
 ** Interpret the given string as a boolean value.
 */
-u8 sqlite3GetBoolean(const char *z, u8 dflt){
+u8 sqlite3GetBoolean(const char *z _Noescape, u8 dflt){
   return getSafetyLevel(z,1,dflt)!=0;
 }
 

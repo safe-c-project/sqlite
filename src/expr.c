@@ -202,7 +202,7 @@ Expr *sqlite3ExprAddCollateToken(
 Expr *sqlite3ExprAddCollateString(
   Parse *pParse,        /* Parsing context */
   Expr *pExpr,          /* Add the "COLLATE" clause to this expression */
-  const char *zC        /* The collating sequence name */
+  const char *zC        /* The collating sequence name */ _Noescape
 ){
   Token s;
   assert( zC!=0 );
@@ -2341,7 +2341,7 @@ u32 sqlite3ExprListFlags(const ExprList *pList){
 **         "false"                        EP_IsFalse
 **         anything else                  0
 */
-u32 sqlite3IsTrueOrFalse(const char *zIn){
+u32 sqlite3IsTrueOrFalse(const char *zIn _Noescape){
   if( sqlite3StrICmp(zIn, "true")==0  ) return EP_IsTrue;
   if( sqlite3StrICmp(zIn, "false")==0 ) return EP_IsFalse;
   return 0;
@@ -4590,7 +4590,7 @@ sqlite3ExprCodeIN_oom_error:
 ** z[n] character is guaranteed to be something that does not look
 ** like the continuation of the number.
 */
-static void codeReal(Vdbe *v, const char *z, int negateFlag, int iMem){
+static void codeReal(Vdbe *v, const char *z _Noescape, int negateFlag, int iMem){
   if( ALWAYS(z!=0) ){
     double value;
     sqlite3AtoF(z, &value);

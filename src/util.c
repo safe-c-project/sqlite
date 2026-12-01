@@ -196,7 +196,7 @@ void sqlite3SystemError(sqlite3 *db, int rc){
 ** should be called with err_code set to SQLITE_OK and zFormat set
 ** to NULL.
 */
-void sqlite3ErrorWithMsg(sqlite3 *db, int err_code, const char *zFormat, ...){
+void sqlite3ErrorWithMsg(sqlite3 *db, int err_code, const char *zFormat _Noescape, ...){
   assert( db!=0 );
   db->errCode = err_code;
   sqlite3SystemError(db, err_code);
@@ -455,7 +455,7 @@ int sqlite3_strnicmp(const char *zLeft, const char *zRight, int N){
 /*
 ** Compute an 8-bit hash on a string that is insensitive to case differences
 */
-u8 sqlite3StrIHash(const char *z){
+u8 sqlite3StrIHash(const char *z _Noescape){
   u8 h = 0;
   if( z==0 ) return 0;
   while( z[0] ){

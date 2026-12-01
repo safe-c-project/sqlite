@@ -468,7 +468,7 @@ int sqlite3VdbeMemHandleBom(Mem *pMem){
 ** number of unicode characters in the first nByte of pZ (or up to 
 ** the first 0x00, whichever comes first).
 */
-int sqlite3Utf8CharLen(const char *zIn, int nByte){
+int sqlite3Utf8CharLen(const char *zIn _Noescape, int nByte){
   int r = 0;
   const u8 *z = (const u8*)zIn;
   const u8 *zTerm;
