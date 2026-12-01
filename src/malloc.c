@@ -243,6 +243,8 @@ static SQLITE_NOINLINE void test_oom_breakpoint(u64 n){
 ** Do a memory allocation with statistics and alarms.  Assume the
 ** lock is already held.
 */
+/* Trusted: the allocator, which hands out raw memory of the size asked for */
+__unsafe
 static void mallocWithAlarm(int n, void **pp){
   void *p;
   int nFull;
@@ -293,7 +295,9 @@ static void mallocWithAlarm(int n, void **pp){
 ** Allocate memory.  This routine is like sqlite3_malloc() except that it
 ** assumes the memory subsystem has already been initialized.
 */
-void *sqlite3Malloc(u64 n){
+/* Trusted: the allocator, which hands out raw memory of the size asked for */
+__unsafe
+void *sqlite3Malloc(u64 n) SQLITE_ALLOC_SIZE(1){
   void *p;
   if( n==0 || n>SQLITE_MAX_ALLOCATION_SIZE ){
     p = 0;
@@ -341,6 +345,8 @@ static int isLookaside(sqlite3 *db, const void *p){
 ** Return the size of a memory allocation previously obtained from
 ** sqlite3Malloc() or sqlite3_malloc().
 */
+/* Trusted: the allocator, which hands out raw memory of the size asked for */
+__unsafe
 int sqlite3MallocSize(const void *p){
   assert( sqlite3MemdebugHasType(p, MEMTYPE_HEAP) );
   return sqlite3GlobalConfig.m.xSize((void*)p);
@@ -352,6 +358,8 @@ static int lookasideMallocSize(sqlite3 *db, const void *p){
   return db->lookaside.szTrue;
 #endif  
 }
+/* Trusted: the allocator, which hands out raw memory of the size asked for */
+__unsafe
 int sqlite3DbMallocSize(sqlite3 *db, const void *p){
   assert( p!=0 );
 #ifdef SQLITE_DEBUG
@@ -500,9 +508,11 @@ void sqlite3DbFree(sqlite3 *db, void *p){
 /*
 ** Change the size of an existing memory allocation
 */
-void *sqlite3Realloc(void *pOld, u64 nBytes){
+/* Trusted: the allocator, which hands out raw memory of the size asked for */
+__unsafe
+void *sqlite3Realloc(void *pOld, u64 nBytes) SQLITE_ALLOC_SIZE(2){
   int nOld, nNew, nDiff;
-  void *pNew;
+  void *__single pNew;
   assert( sqlite3MemdebugHasType(pOld, MEMTYPE_HEAP) );
   assert( sqlite3MemdebugNoType(pOld, (u8)~MEMTYPE_HEAP) );
   if( pOld==0 ){
@@ -577,7 +587,9 @@ void *sqlite3_realloc64(void *pOld, sqlite3_uint64 n){
 /*
 ** Allocate and zero memory.
 */ 
-void *sqlite3MallocZero(u64 n){
+/* Trusted: the allocator, which hands out raw memory of the size asked for */
+__unsafe
+void *sqlite3MallocZero(u64 n) SQLITE_ALLOC_SIZE(1){
   void *p = sqlite3Malloc(n);
   if( p ){
     memset(p, 0, (size_t)n);
@@ -589,7 +601,9 @@ void *sqlite3MallocZero(u64 n){
 ** Allocate and zero memory.  If the allocation fails, make
 ** the mallocFailed flag in the connection pointer.
 */
-void *sqlite3DbMallocZero(sqlite3 *db, u64 n){
+/* Trusted: the allocator, which hands out raw memory of the size asked for */
+__unsafe
+void *sqlite3DbMallocZero(sqlite3 *db, u64 n) SQLITE_ALLOC_SIZE(2){
   void *p;
   testcase( db==0 );
   p = sqlite3DbMallocRaw(db, n);
@@ -633,14 +647,18 @@ static SQLITE_NOINLINE void *dbMallocRawFinish(sqlite3 *db, u64 n){
 ** The sqlite3MallocRawNN() variant guarantees that the "db" parameter is
 ** not a NULL pointer.
 */
-void *sqlite3DbMallocRaw(sqlite3 *db, u64 n){
+/* Trusted: the allocator, which hands out raw memory of the size asked for */
+__unsafe
+void *sqlite3DbMallocRaw(sqlite3 *db, u64 n) SQLITE_ALLOC_SIZE(2){
   void *p;
   if( db ) return sqlite3DbMallocRawNN(db, n);
   p = sqlite3Malloc(n);
   sqlite3MemdebugSetType(p, MEMTYPE_HEAP);
   return p;
 }
-void *sqlite3DbMallocRawNN(sqlite3 *db, u64 n){
+/* Trusted: the allocator, which hands out raw memory of the size asked for */
+__unsafe
+void *sqlite3DbMallocRawNN(sqlite3 *db, u64 n) SQLITE_ALLOC_SIZE(2){
 #ifndef SQLITE_OMIT_LOOKASIDE
   LookasideSlot *pBuf;
   assert( db!=0 );
@@ -696,7 +714,9 @@ static SQLITE_NOINLINE void *dbReallocFinish(sqlite3 *db, void *p, u64 n);
 ** Resize the block of memory pointed to by p to n bytes. If the
 ** resize fails, set the mallocFailed flag in the connection object.
 */
-void *sqlite3DbRealloc(sqlite3 *db, void *p, u64 n){
+/* Trusted: the allocator, which hands out raw memory of the size asked for */
+__unsafe
+void *sqlite3DbRealloc(sqlite3 *db, void *p, u64 n) SQLITE_ALLOC_SIZE(3){
   assert( db!=0 );
   if( p==0 ) return sqlite3DbMallocRawNN(db, n);
   assert( sqlite3_mutex_held(db->mutex) );
@@ -742,7 +762,9 @@ static SQLITE_NOINLINE void *dbReallocFinish(sqlite3 *db, void *p, u64 n){
 ** Attempt to reallocate p.  If the reallocation fails, then free p
 ** and set the mallocFailed flag in the database connection.
 */
-void *sqlite3DbReallocOrFree(sqlite3 *db, void *p, u64 n){
+/* Trusted: the allocator, which hands out raw memory of the size asked for */
+__unsafe
+void *sqlite3DbReallocOrFree(sqlite3 *db, void *p, u64 n) SQLITE_ALLOC_SIZE(3){
   void *pNew;
   pNew = sqlite3DbRealloc(db, p, n);
   if( !pNew ){

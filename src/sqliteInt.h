@@ -708,6 +708,16 @@ sqlite3SafecTransient(void){
 #endif
 
 /*
+** SQLite's allocators return fresh memory of the size they are asked for.
+** Safe C takes the bounds of what they return from alloc_size.
+*/
+#ifdef __SAFE_C__
+# define SQLITE_ALLOC_SIZE(N) __attribute__((alloc_size(N)))
+#else
+# define SQLITE_ALLOC_SIZE(N)
+#endif
+
+/*
 ** Use a macro to replace memcpy() if compiled with SQLITE_INLINE_MEMCPY.
 ** This allows better measurements of where memcpy() is used when running
 ** cachegrind.  But this macro version of memcpy() is very slow so it
@@ -4915,17 +4925,17 @@ char *sqlite3ColumnType(Column*,char*);
 
 int sqlite3MallocInit(void);
 void sqlite3MallocEnd(void);
-void *sqlite3Malloc(u64);
-void *sqlite3MallocZero(u64);
-void *sqlite3DbMallocZero(sqlite3*, u64);
-void *sqlite3DbMallocRaw(sqlite3*, u64);
-void *sqlite3DbMallocRawNN(sqlite3*, u64);
+void *sqlite3Malloc(u64) SQLITE_ALLOC_SIZE(1);
+void *sqlite3MallocZero(u64) SQLITE_ALLOC_SIZE(1);
+void *sqlite3DbMallocZero(sqlite3*, u64) SQLITE_ALLOC_SIZE(2);
+void *sqlite3DbMallocRaw(sqlite3*, u64) SQLITE_ALLOC_SIZE(2);
+void *sqlite3DbMallocRawNN(sqlite3*, u64) SQLITE_ALLOC_SIZE(2);
 char *sqlite3DbStrDup(sqlite3*,const char* _Noescape);
 char *sqlite3DbStrNDup(sqlite3*,const char*, u64);
 char *sqlite3DbSpanDup(sqlite3*,const char*,const char*);
-void *sqlite3Realloc(void*, u64);
-void *sqlite3DbReallocOrFree(sqlite3 *, void *, u64);
-void *sqlite3DbRealloc(sqlite3 *, void *, u64);
+void *sqlite3Realloc(void*, u64) SQLITE_ALLOC_SIZE(2);
+void *sqlite3DbReallocOrFree(sqlite3 *, void *, u64) SQLITE_ALLOC_SIZE(3);
+void *sqlite3DbRealloc(sqlite3 *, void *, u64) SQLITE_ALLOC_SIZE(3);
 void sqlite3DbFree(sqlite3*, void*);
 void sqlite3DbFreeNN(sqlite3*, void*);
 void sqlite3DbNNFreeNN(sqlite3*, void*);

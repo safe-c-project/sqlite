@@ -125,6 +125,8 @@ static malloc_zone_t* _sqliteZone_;
 ** cases of nByte<=0 will be intercepted and dealt with by higher level
 ** routines.
 */
+/* Trusted: wraps the system malloc, keeping each size in a header word */
+__unsafe
 static void *sqlite3MemMalloc(int nByte){
 #ifdef SQLITE_MALLOCSIZE
   void *p;
@@ -159,6 +161,8 @@ static void *sqlite3MemMalloc(int nByte){
 ** cases where pPrior==0 will have been intercepted and dealt with
 ** by higher-level routines.
 */
+/* Trusted: wraps the system malloc, keeping each size in a header word */
+__unsafe
 static void sqlite3MemFree(void *pPrior){
 #ifdef SQLITE_MALLOCSIZE
   SQLITE_FREE(pPrior);
@@ -174,6 +178,8 @@ static void sqlite3MemFree(void *pPrior){
 ** Report the allocated size of a prior return from xMalloc()
 ** or xRealloc().
 */
+/* Trusted: wraps the system malloc, keeping each size in a header word */
+__unsafe
 static int sqlite3MemSize(void *pPrior){
 #ifdef SQLITE_MALLOCSIZE
   assert( pPrior!=0 );
@@ -197,6 +203,8 @@ static int sqlite3MemSize(void *pPrior){
 ** cases where nByte<=0 will have been intercepted by higher-level
 ** routines and redirected to xFree.
 */
+/* Trusted: wraps the system malloc, keeping each size in a header word */
+__unsafe
 static void *sqlite3MemRealloc(void *pPrior, int nByte){
 #ifdef SQLITE_MALLOCSIZE
   void *p = SQLITE_REALLOC(pPrior, nByte);
@@ -236,6 +244,8 @@ static int sqlite3MemRoundup(int n){
 /*
 ** Initialize this module.
 */
+/* Trusted: wraps the system malloc, keeping each size in a header word */
+__unsafe
 static int sqlite3MemInit(void *NotUsed){
 #if defined(__APPLE__) && !defined(SQLITE_WITHOUT_ZONEMALLOC)
   int cpuCount;
@@ -274,6 +284,8 @@ static void sqlite3MemShutdown(void *NotUsed){
 ** Populate the low-level memory allocation function pointers in
 ** sqlite3GlobalConfig.m with pointers to the routines in this file.
 */
+/* Trusted: wraps the system malloc, keeping each size in a header word */
+__unsafe
 void sqlite3MemSetDefault(void){
   static const sqlite3_mem_methods defaultMethods = {
      sqlite3MemMalloc,
