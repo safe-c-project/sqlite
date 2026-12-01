@@ -195,7 +195,7 @@ typedef struct VdbeFrame VdbeFrame;
 struct VdbeFrame {
   Vdbe *v;                /* VM this frame belongs to */
   VdbeFrame *pParent;     /* Parent of this frame, or NULL if parent is main */
-  Op *aOp;                /* Program instructions for parent frame */
+  Op *__counted_by(nOp) aOp; /* Program instructions for parent frame */
   Mem *aMem;              /* Array of memory cells for parent frame */
   VdbeCursor **apCsr;     /* Array of Vdbe cursors for parent frame */
   u8 *aOnce;              /* Bitmask used by OP_Once */
@@ -480,12 +480,12 @@ struct Vdbe {
   Mem *__counted_by(nMem) aMem; /* The memory locations */
   Mem **apArg;            /* Arguments xUpdate and xFilter vtab methods */
   VdbeCursor **__counted_by(nCursor) apCsr; /* One element for each open cursor */
-  Mem *aVar;              /* Values for the OP_Variable opcode. */
+  Mem *__counted_by(nVar) aVar;  /* Values for the OP_Variable opcode. */
 
   /* When allocating a new Vdbe object, all of the fields below should be
   ** initialized to zero or NULL */
 
-  Op *aOp;                /* Space to hold the virtual machine's program */
+  Op *__counted_by(nOpAlloc) aOp; /* Space to hold the virtual machine's program */
   int nOp;                /* Number of instructions in the program */
   int nOpAlloc;           /* Slots allocated for aOp[] */
   Mem *aColName;          /* Column names to return */

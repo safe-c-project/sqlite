@@ -7884,7 +7884,10 @@ case OP_Program: {        /* jump0 */
   p->apCsr = (VdbeCursor **)&aMem[p->nMem];
   pFrame->aOnce = (u8*)&p->apCsr[pProgram->nCsr];
   memset(pFrame->aOnce, 0, (pProgram->nOp + 7)/8);
-  p->aOp = aOp = pProgram->aOp;
+  aOp = pProgram->aOp;
+  /* nOpAlloc is used only while code is generated: here it is the count
+  ** of aOp, and sqlite3VdbeFrameRestore() sets it back */
+  _Set(p->aOp, p->nOpAlloc, aOp, pProgram->nOp);
   p->nOp = pProgram->nOp;
 #ifdef SQLITE_DEBUG
   /* Verify that second and subsequent executions of the same trigger do not

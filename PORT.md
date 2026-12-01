@@ -194,3 +194,4 @@ from the application, and the two `va_arg` macros, used 112 times).
 | 2026-12-01 | 4,620 | `VdbeOp.p4` is a struct under the layout; its generic writes and frees go by `p4type` |
 | 2026-12-01 | 4,492 | `Index.aiColumn` counted by `nColumn`, `azColl` and `aSortOrder` counted by it or null; one trusted `indexLayoutColumns()` lays the arrays out for `sqlite3AllocateIndexObject()` and `resizeIndexObject()`; `sqlite3IndexSetNColumn()` changes the count with them |
 | 2026-12-01 | 4,401 | `WhereClause.a` counted by `nSlot`, `WhereLoop.aLTerm` by `nLSlot`; `sqlite3WhereMalloc()` and `sqlite3WhereRealloc()` carry `alloc_size` (trusted, like the other allocators) |
+| 2026-12-01 | 4,370 | `Vdbe.aOp` counted by `nOpAlloc` (only used while code is generated, so `OP_Program` and `sqlite3VdbeFrameRestore()` set it to the running array's length), `VdbeFrame.aOp` by `nOp`, `Vdbe.aVar` by `nVar` |

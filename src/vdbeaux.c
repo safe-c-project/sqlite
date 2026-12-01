@@ -1227,7 +1227,7 @@ VdbeOp *sqlite3VdbeTakeOpArray(Vdbe *p, int *pnOp, int *pnMaxArg){
 
   resolveP2Values(p, pnMaxArg);
   *pnOp = p->nOp;
-  p->aOp = 0;
+  _Set(p->aOp, p->nOpAlloc, 0, 0);
   return aOp;
 }
 
@@ -2769,6 +2769,7 @@ void sqlite3VdbeMakeReady(
   struct ReusableSpace x;        /* Reusable bulk memory */
   Mem *aMem;                     /* The memory cells, until counted */
   VdbeCursor **apCsr;            /* The cursor slots, until counted */
+  Mem *aVar;                     /* The variables, until counted */
 
   assert( p!=0 );
   assert( p->nOp>0 );
@@ -2826,7 +2827,7 @@ void sqlite3VdbeMakeReady(
   */
   x.nNeeded = 0;
   aMem = allocSpace(&x, 0, nMem*sizeof(Mem));
-  p->aVar = allocSpace(&x, 0, nVar*sizeof(Mem));
+  aVar = allocSpace(&x, 0, nVar*sizeof(Mem));
   p->apArg = allocSpace(&x, 0, nArg*sizeof(Mem*));
   apCsr = allocSpace(&x, 0, nCursor*sizeof(VdbeCursor*));
   if( x.nNeeded ){
@@ -2835,7 +2836,7 @@ void sqlite3VdbeMakeReady(
     if( !db->mallocFailed ){
       /* Only what did not fit in the first pass is allocated now */
       if( aMem==0 ) aMem = allocSpace(&x, 0, nMem*sizeof(Mem));
-      if( p->aVar==0 ) p->aVar = allocSpace(&x, 0, nVar*sizeof(Mem));
+      if( aVar==0 ) aVar = allocSpace(&x, 0, nVar*sizeof(Mem));
       if( p->apArg==0 ) p->apArg = allocSpace(&x, 0, nArg*sizeof(Mem*));
       if( apCsr==0 ) apCsr = allocSpace(&x, 0, nCursor*sizeof(VdbeCursor*));
     }
@@ -2845,12 +2846,12 @@ void sqlite3VdbeMakeReady(
 #endif
 
   if( db->mallocFailed ){
-    p->nVar = 0;
+    _Set(p->aVar, p->nVar, aVar, 0);
     _Set(p->apCsr, p->nCursor, apCsr, 0);
     _Set(p->aMem, p->nMem, aMem, 0);
   }else{
     _Set(p->apCsr, p->nCursor, apCsr, nCursor);
-    p->nVar = (ynVar)nVar;
+    _Set(p->aVar, p->nVar, aVar, (ynVar)nVar);
     initMemArray(p->aVar, nVar, db, MEM_Null);
     _Set(p->aMem, p->nMem, aMem, nMem);
     initMemArray(p->aMem, nMem, db, MEM_Undefined);
@@ -2928,7 +2929,7 @@ static void closeCursorsInFrame(Vdbe *p){
 int sqlite3VdbeFrameRestore(VdbeFrame *pFrame){
   Vdbe *v = pFrame->v;
   closeCursorsInFrame(v);
-  v->aOp = pFrame->aOp;
+  _Set(v->aOp, v->nOpAlloc, pFrame->aOp, pFrame->nOp);
   v->nOp = pFrame->nOp;
   v->aMem = pFrame->aMem;
   v->nMem = pFrame->nMem;
