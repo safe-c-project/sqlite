@@ -571,7 +571,7 @@ static int sqlite3LoadExtension(
   sqlite3_vfs *pVfs = db->pVfs;
   void *handle;
   sqlite3_loadext_entry xInit;
-  char *zErrmsg = 0;
+  char *__single zErrmsg = 0;
   const char *zEntry;
   char *zAltEntry = 0;
   void **aHandle;
@@ -931,7 +931,7 @@ void sqlite3AutoLoadExtensions(sqlite3 *db){
     return;
   }
   for(i=0; go; i++){
-    char *zErrmsg;
+    char *__single zErrmsg;
 #if SQLITE_THREADSAFE
     sqlite3_mutex *mutex = sqlite3MutexAlloc(SQLITE_MUTEX_STATIC_MAIN);
 #endif

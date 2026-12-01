@@ -1848,7 +1848,7 @@ static int valueFromExpr(
 ){
   int op;
   char *zVal = 0;
-  sqlite3_value *pVal = 0;
+  sqlite3_value *__single pVal = 0;
   int negInt = 1;
   const char *zNeg = "";
   int rc = SQLITE_OK;
@@ -2031,7 +2031,7 @@ int sqlite3ValueFromExpr(
   sqlite3_value **ppVal     /* Write the new value here */
 ){
   int rc = SQLITE_OK;
-  sqlite3_value *pVal = 0;
+  sqlite3_value *__single pVal = 0;
   if( pExpr ){
     rc = valueFromExpr(db, pExpr, enc, affinity, &pVal, 0);
     if( rc==SQLITE_OK && pVal 

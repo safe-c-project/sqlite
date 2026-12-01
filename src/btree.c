@@ -1085,7 +1085,7 @@ static Pgno ptrmapPageno(BtShared *pBt, Pgno pgno){
 ** into *pRC.
 */
 static void ptrmapPut(BtShared *pBt, Pgno key, u8 eType, Pgno parent, int *pRC){
-  DbPage *pDbPage;  /* The pointer map page */
+  DbPage *__single pDbPage;  /* The pointer map page */
   u8 *pPtrmap;      /* The pointer map data */
   Pgno iPtrmap;     /* The pointer map page number */
   int offset;       /* Offset in pointer map page */
@@ -1144,7 +1144,7 @@ ptrmap_exit:
 ** An error code is returned if something goes wrong, otherwise SQLITE_OK.
 */
 static int ptrmapGet(BtShared *pBt, Pgno key, u8 *pEType, Pgno *pPgno){
-  DbPage *pDbPage;   /* The pointer map page */
+  DbPage *__single pDbPage;   /* The pointer map page */
   int iPtrmap;       /* Pointer map page index */
   u8 *pPtrmap;       /* Pointer map page data */
   int offset;        /* Offset of entry in pointer map */
@@ -3314,7 +3314,7 @@ static int newDatabase(BtShared*);
 */
 static int lockBtree(BtShared *pBt){
   int rc;              /* Result code from subfunctions */
-  MemPage *pPage1;     /* Page 1 of the database file */
+  MemPage *__single pPage1;     /* Page 1 of the database file */
   u32 nPage;           /* Number of pages in the database */
   u32 nPageFile = 0;   /* Number of pages in the database file */
 
@@ -3982,7 +3982,7 @@ static int relocatePage(
   Pgno iFreePage,          /* The location to move pDbPage to */
   int isCommit             /* isCommit flag passed to sqlite3PagerMovepage */
 ){
-  MemPage *pPtrPage;   /* The page that contains a pointer to pDbPage */
+  MemPage *__single pPtrPage;   /* The page that contains a pointer to pDbPage */
   Pgno iDbPage = pDbPage->pgno;
   Pager *pPager = pBt->pPager;
   int rc;
@@ -4100,7 +4100,7 @@ static int incrVacuumStep(BtShared *pBt, Pgno nFin, Pgno iLastPg, int bCommit){
         ** matter if it still contains some garbage entries.
         */
         Pgno iFreePg;
-        MemPage *pFreePg;
+        MemPage *__single pFreePg;
         rc = allocateBtreePage(pBt, &pFreePg, &iFreePg, iLastPg, BTALLOC_EXACT);
         if( rc!=SQLITE_OK ){
           return rc;
@@ -4110,7 +4110,7 @@ static int incrVacuumStep(BtShared *pBt, Pgno nFin, Pgno iLastPg, int bCommit){
       }
     } else {
       Pgno iFreePg;             /* Index of free page to move pLastPg to */
-      MemPage *pLastPg;
+      MemPage *__single pLastPg;
       u8 eMode = BTALLOC_ANY;   /* Mode parameter for allocateBtreePage() */
       Pgno iNear = 0;           /* nearby parameter for allocateBtreePage() */
 
@@ -4555,7 +4555,7 @@ static void btreeSetNPage(BtShared *pBt, MemPage *pPage1){
 int sqlite3BtreeRollback(Btree *p, int tripCode, int writeOnly){
   int rc;
   BtShared *pBt = p->pBt;
-  MemPage *pPage1;
+  MemPage *__single pPage1;
 
   assert( writeOnly==1 || writeOnly==0 );
   assert( tripCode==SQLITE_ABORT_ROLLBACK || tripCode==SQLITE_OK );
@@ -5044,7 +5044,7 @@ static int getOverflowPage(
   Pgno *pPgnoNext              /* OUT: Next overflow page number */
 ){
   Pgno next = 0;
-  MemPage *pPage = 0;
+  MemPage *__single pPage = 0;
   int rc = SQLITE_OK;
 
   assert( sqlite3_mutex_held(pBt->mutex) );
@@ -5324,7 +5324,7 @@ static int accessPayload(
 #endif
 
         {
-          DbPage *pDbPage;
+          DbPage *__single pDbPage;
           rc = sqlite3PagerGet(pBt->pPager, nextPage, &pDbPage,
               (eOp==0 ? PAGER_GET_READONLY : 0)
           );
@@ -6563,7 +6563,7 @@ static int allocateBtreePage(
   int rc;
   u32 n;     /* Number of pages on the freelist */
   u32 k;     /* Number of leaves on the trunk of the freelist */
-  MemPage *pTrunk = 0;
+  MemPage *__single pTrunk = 0;
   MemPage *pPrevTrunk = 0;
   Pgno mxPage;     /* Total size of the database file */
 
@@ -6692,7 +6692,7 @@ static int allocateBtreePage(
           ** pointers to free-list leaves. The first leaf becomes a trunk
           ** page in this case.
           */
-          MemPage *pNewTrunk;
+          MemPage *__single pNewTrunk;
           Pgno iNewTrunk = get4byte(&pTrunk->aData[8]);
           if( iNewTrunk>mxPage ){
             rc = SQLITE_CORRUPT_PGNO(iTrunk);
@@ -6825,7 +6825,7 @@ static int allocateBtreePage(
       ** at the end of the file instead of one. The first allocated page
       ** becomes a new pointer-map page, the second is used by the caller.
       */
-      MemPage *pPg = 0;
+      MemPage *__single pPg = 0;
       TRACE(("ALLOCATE: %u from end of file (pointer-map page)\n", pBt->nPage));
       assert( pBt->nPage!=PENDING_BYTE_PAGE(pBt) );
       rc = btreeGetUnusedPage(pBt, pBt->nPage, &pPg, bNoContent);
@@ -6879,10 +6879,10 @@ end_allocate_page:
 ** its reference count is not altered by this function.
 */
 static int freePage2(BtShared *pBt, MemPage *pMemPage, Pgno iPage){
-  MemPage *pTrunk = 0;                /* Free-list trunk page */
+  MemPage *__single pTrunk = 0;                /* Free-list trunk page */
   Pgno iTrunk = 0;                    /* Page number of free-list trunk page */
   MemPage *pPage1 = pBt->pPage1;      /* Local reference to page 1 */
-  MemPage *pPage;                     /* Page being freed. May be NULL. */
+  MemPage *__single pPage;                     /* Page being freed. May be NULL. */
   int rc;                             /* Return Code */
   u32 nFree;                          /* Initial number of pages on free-list */
 
@@ -7048,7 +7048,7 @@ static SQLITE_NOINLINE int clearCellOverflow(
   assert( nOvfl>0 );
   while( nOvfl-- ){
     Pgno iNext = 0;
-    MemPage *pOvfl = 0;
+    MemPage *__single pOvfl = 0;
     if( ovflPgno<2 || ovflPgno>btreePagecount(pBt) ){
       /* 0 is not a legal page number and page 1 cannot be an
       ** overflow page. Therefore if ovflPgno<2 or past the end of the
@@ -7241,7 +7241,7 @@ static int fillInCell(
     nSrc -= n;
     spaceLeft -= n;
     if( spaceLeft==0 ){
-      MemPage *pOvfl = 0;
+      MemPage *__single pOvfl = 0;
 #ifndef SQLITE_OMIT_AUTOVACUUM
       Pgno pgnoPtrmap = pgnoOvfl; /* Overflow page pointer-map entry page */
       if( pBt->autoVacuum ){
@@ -7929,7 +7929,7 @@ static int editPage(
   const int hdr = pPg->hdrOffset;
   u8 *pBegin = &pPg->aCellIdx[nNew * 2];
   int nCell = pPg->nCell;       /* Cells stored on pPg */
-  u8 *pData;
+  u8 *__single pData;
   u8 *pCellptr;
   int i;
   int iOldEnd = iOld + pPg->nCell + pPg->nOverflow;
@@ -8054,7 +8054,7 @@ static int editPage(
 */
 static int balance_quick(MemPage *pParent, MemPage *pPage, u8 *pSpace){
   BtShared *const pBt = pPage->pBt;    /* B-Tree Database */
-  MemPage *pNew;                       /* Newly allocated page */
+  MemPage *__single pNew;                       /* Newly allocated page */
   int rc;                              /* Return Code */
   Pgno pgnoNew;                        /* Page number of pNew */
 
@@ -8075,7 +8075,7 @@ static int balance_quick(MemPage *pParent, MemPage *pPage, u8 *pSpace){
   if( rc==SQLITE_OK ){
 
     u8 *pOut = &pSpace[4];
-    u8 *pCell = pPage->apOvfl[0];
+    u8 *__single pCell = pPage->apOvfl[0];
     u16 szCell = pPage->xCellSize(pPage, pCell);
     u8 *pStop;
     CellArray b;
@@ -8715,7 +8715,7 @@ static int balance_nonroot(
   */
   pageFlags = apOld[0]->aData[0];
   for(i=0; i<k; i++){
-    MemPage *pNew;
+    MemPage *__single pNew;
     if( i<nOld ){
       pNew = apNew[i] = apOld[i];
       apOld[i] = 0;
@@ -9099,7 +9099,7 @@ balance_cleanup:
 */
 static int balance_deeper(MemPage *pRoot, MemPage **ppChild){
   int rc;                        /* Return value from subprocedures */
-  MemPage *pChild = 0;           /* Pointer to a new child page */
+  MemPage *__single pChild = 0;           /* Pointer to a new child page */
   Pgno pgnoChild = 0;            /* Page number of the new child page */
   BtShared *pBt = pRoot->pBt;    /* The BTree */
 
@@ -9363,7 +9363,7 @@ static SQLITE_NOINLINE int btreeOverwriteOverflowCell(
   int iOffset;                        /* Next byte of pX->pData to write */
   int nTotal = pX->nData + pX->nZero; /* Total bytes of to write */
   int rc;                             /* Return code */
-  MemPage *pPage = pCur->pPage;       /* Page being written */
+  MemPage *__single pPage = pCur->pPage;       /* Page being written */
   BtShared *pBt;                      /* Btree */
   Pgno ovflPgno;                      /* Next overflow page to write */
   u32 ovflPageSize;                   /* Size to write on overflow page */
@@ -9814,7 +9814,7 @@ int sqlite3BtreeTransferRow(BtCursor *pDest, BtCursor *pSrc, i64 iKey){
     Pager *pSrcPager = pSrc->pBt->pPager;
     u8 *pPgnoOut = 0;
     Pgno ovflIn = 0;
-    DbPage *pPageIn = 0;
+    DbPage *__single pPageIn = 0;
     MemPage *pPageOut = 0;
     u32 nOut;                     /* Size of output buffer aOut[] */
 
@@ -9859,7 +9859,7 @@ int sqlite3BtreeTransferRow(BtCursor *pDest, BtCursor *pSrc, i64 iKey){
  
       if( rc==SQLITE_OK && nRem>0 && ALWAYS(pPgnoOut) ){
         Pgno pgnoNew = 0;  /* Prevent harmless static-analyzer warning */
-        MemPage *pNew = 0;
+        MemPage *__single pNew = 0;
         rc = allocateBtreePage(pBt, &pNew, &pgnoNew, 0, 0);
         put4byte(pPgnoOut, pgnoNew);
         if( ISAUTOVACUUM(pBt) && pPageOut ){
@@ -10120,7 +10120,7 @@ int sqlite3BtreeDelete(BtCursor *pCur, u8 flags){
 */
 static int btreeCreateTable(Btree *p, Pgno *piTable, int createTabFlags){
   BtShared *pBt = p->pBt;
-  MemPage *pRoot;
+  MemPage *__single pRoot;
   Pgno pgnoRoot;
   int rc;
   int ptfFlags;          /* Page-type flags for the root page of new table */
@@ -10137,7 +10137,7 @@ static int btreeCreateTable(Btree *p, Pgno *piTable, int createTabFlags){
 #else
   if( pBt->autoVacuum ){
     Pgno pgnoMove;      /* Move a page here to make room for the root-page */
-    MemPage *pPageMove; /* The page to move to. */
+    MemPage *__single pPageMove; /* The page to move to. */
 
     /* Creating a new table may probably require moving an existing database
     ** to make room for the new tables root page. In case this page turns
@@ -10290,7 +10290,7 @@ static int clearDatabasePage(
   int freePageFlag,        /* bit 0: Deallocate page.  Bits 1-31: depth */
   i64 *pnChange            /* Add number of Cells freed to this counter */
 ){
-  MemPage *pPage;
+  MemPage *__single pPage;
   int rc;
   unsigned char *pCell;
   int i;
@@ -10408,7 +10408,7 @@ int sqlite3BtreeClearTableOfCursor(BtCursor *pCur){
 */
 static int btreeDropTable(Btree *p, Pgno iTable, int *piMoved){
   int rc;
-  MemPage *pPage = 0;
+  MemPage *__single pPage = 0;
   BtShared *pBt = p->pBt;
 
   assert( sqlite3BtreeHoldsMutex(p) );
@@ -10450,7 +10450,7 @@ static int btreeDropTable(Btree *p, Pgno iTable, int *piMoved){
       ** number in the database. So move the page that does into the
       ** gap left by the deleted root-page.
       */
-      MemPage *pMove;
+      MemPage *__single pMove;
       releasePage(pPage);
       rc = btreeGetPage(pBt, maxRootPgno, &pMove, 0);
       if( rc!=SQLITE_OK ){
@@ -10815,7 +10815,7 @@ static void checkList(
   int nErrAtStart = pCheck->nErr;
   while( iPage!=0 && pCheck->mxErr ){
     int rc;
-    DbPage *pOvflPage;
+    DbPage *__single pOvflPage;
     unsigned char *pOvflData;
     if( checkRef(pCheck, iPage) ) break;
     N--;
@@ -10947,7 +10947,7 @@ static int checkTreePage(
   i64 *piMinKey,        /* Write minimum integer primary key here */
   i64 maxKey            /* Error if integer primary key greater than this */
 ){
-  MemPage *pPage = 0;      /* The page being analyzed */
+  MemPage *__single pPage = 0;      /* The page being analyzed */
   int i;                   /* Loop counter */
   int rc;                  /* Result code from subroutine call */
   int depth = -1, d2;      /* Depth of a subtree */

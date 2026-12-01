@@ -994,7 +994,7 @@ static void likeFunc(
     /* The escape character string must consist of a single UTF-8 character.
     ** Otherwise, return an error.
     */
-    const unsigned char *zEsc = sqlite3_value_text(argv[2]);
+    const unsigned char *__single zEsc = sqlite3_value_text(argv[2]);
     if( zEsc==0 ) return;
     if( sqlite3Utf8CharLen((char*)zEsc, -1)!=1 ){
       sqlite3_result_error(context,
@@ -1332,7 +1332,7 @@ static void unicodeFunc(
   int argc,
   sqlite3_value **__counted_by(argc) argv
 ){
-  const unsigned char *z = sqlite3_value_text(argv[0]);
+  const unsigned char *__single z = sqlite3_value_text(argv[0]);
   (void)argc;
   if( z && z[0] ) sqlite3_result_int(context, sqlite3Utf8Read(&z));
 }
@@ -1416,7 +1416,7 @@ static void hexFunc(
 */
 static int strContainsChar(const u8 *zStr, int nStr, u32 ch){
   const u8 *zEnd = &zStr[nStr];
-  const u8 *z = zStr;
+  const u8 *__single z = zStr;
   while( z<zEnd ){
     u32 tst = Utf8Read(z);
     if( tst==ch ) return 1;
@@ -1453,7 +1453,7 @@ static void unhexFunc(
 ){
   const u8 *zPass = (const u8*)"";
   int nPass = 0;
-  const u8 *zHex = sqlite3_value_text(argv[0]);
+  const u8 *__single zHex = sqlite3_value_text(argv[0]);
   int nHex = sqlite3_value_bytes(argv[0]);
 #ifdef SQLITE_DEBUG
   const u8 *zEnd = zHex ? &zHex[nHex] : 0;
@@ -1884,7 +1884,7 @@ static void loadExt(sqlite3_context *context, int argc, sqlite3_value **__counte
   const char *zFile = (const char *)sqlite3_value_text(argv[0]);
   const char *zProc;
   sqlite3 *db = sqlite3_context_db_handle(context);
-  char *zErrMsg = 0;
+  char *__single zErrMsg = 0;
 
   /* Disallow the load_extension() SQL function unless the SQLITE_LoadExtFunc
   ** flag is set.  See the sqlite3_enable_load_extension() API.

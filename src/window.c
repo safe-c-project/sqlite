@@ -991,7 +991,7 @@ int sqlite3WindowRewrite(Parse *pParse, Select *p){
     Expr *pHaving = p->pHaving;
     ExprList *pSort = 0;
 
-    ExprList *pSublist = 0;       /* Expression list for sub-query */
+    ExprList *__single pSublist = 0;       /* Expression list for sub-query */
     Window *pMWin = p->pWin;      /* Main window object */
     Window *pWin;                 /* Window object iterator */
     Table *pTab;
@@ -2465,7 +2465,7 @@ Window *sqlite3WindowDup(sqlite3 *db, Expr *pOwner, Window *p){
 */
 Window *sqlite3WindowListDup(sqlite3 *db, Window *p){
   Window *pWin;
-  Window *pRet = 0;
+  Window *__single pRet = 0;
   Window **pp = &pRet;
 
   for(pWin=p; pWin; pWin=pWin->pNextWin){
@@ -2488,7 +2488,7 @@ Window *sqlite3WindowListDup(sqlite3 *db, Window *p){
 static int windowExprGtZero(Parse *pParse, Expr *pExpr){
   int ret = 0;
   sqlite3 *db = pParse->db;
-  sqlite3_value *pVal = 0;
+  sqlite3_value *__single pVal = 0;
   sqlite3ValueFromExpr(db, pExpr, db->enc, SQLITE_AFF_NUMERIC, &pVal);
   if( pVal && sqlite3_value_int64(pVal)>0 ){
     ret = 1;

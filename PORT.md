@@ -114,3 +114,4 @@ pointers become structs. Plain builds are unchanged.
 | 2026-12-01 | 5,162 | casts between `sqlite3_stmt` and `Vdbe` go through two trusted functions |
 | 2026-12-01 | 5,111 | casts between `sqlite3_file` and `unixFile` go through two trusted functions |
 | 2026-12-01 | 4,975 | every `va_arg` read is one trusted macro use (`SQLITE_VA_ARG`, `SQLITE_VA_PTR`) |
+| 2026-12-01 | 4,878 | 92 locals whose address is passed to a function that stores one object through it (`&pPage`, `&zErr`, ...) declared `__single` |

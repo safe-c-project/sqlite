@@ -439,7 +439,7 @@ void sqlite3AlterFinishAddColumn(Parse *pParse, Token *pColDef){
     ** If the default expression evaluates to NULL, then set pDflt to 
     ** 0. This simplifies the checks below.  */
     if( pDflt ){
-      sqlite3_value *pVal = 0;
+      sqlite3_value *__single pVal = 0;
       int rc;
       rc = sqlite3ValueFromExpr(db, pDflt, SQLITE_UTF8, SQLITE_AFF_BLOB, &pVal);
       assert( rc==SQLITE_OK || rc==SQLITE_NOMEM );

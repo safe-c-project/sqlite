@@ -2455,7 +2455,7 @@ int sqlite3VdbeList(
   int rc = SQLITE_OK;                  /* Return code */
   Mem *pMem = &p->aMem[1];             /* First Mem of result set */
   int bListSubprogs = (p->explain==1 || (db->flags & SQLITE_TriggerEQP)!=0);
-  Op *aOp;                             /* Array of opcodes */
+  Op *__single aOp;                             /* Array of opcodes */
   Op *pOp;                             /* Current opcode */
 
   assert( p->explain );
@@ -3084,7 +3084,7 @@ static int vdbeCommit(sqlite3 *db, Vdbe *p){
     sqlite3_vfs *pVfs = db->pVfs;
     char *zSuper = 0;   /* File-name for the super-journal */
     char const *zMainFile = sqlite3BtreeGetFilename(db->aDb[0].pBt);
-    sqlite3_file *pSuperJrnl = 0;
+    sqlite3_file *__single pSuperJrnl = 0;
     i64 offset = 0;
     int res;
     int retryCount = 0;

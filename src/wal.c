@@ -1936,7 +1936,7 @@ static void walMergesort(
 
   const int nList = *pnList;      /* Size of input list */
   int nMerge = 0;                 /* Number of elements in list aMerge */
-  ht_slot *aMerge = 0;            /* List to be merged */
+  ht_slot *__single aMerge = 0;            /* List to be merged */
   int iList;                      /* Index into input list */
   u32 iSub = 0;                   /* Index into aSub array */
   struct Sublist aSub[13];        /* Array of sub-lists */
@@ -2295,7 +2295,7 @@ static int walCheckpoint(
 ){
   int rc = SQLITE_OK;             /* Return code */
   int szPage;                     /* Database page-size */
-  WalIterator *pIter = 0;         /* Wal iterator context */
+  WalIterator *__single pIter = 0;         /* Wal iterator context */
   u32 iDbpage = 0;                /* Next database page to write */
   u32 iFrame = 0;                 /* Wal frame containing data for iDbpage */
   u32 mxSafeFrame;                /* Max frame that can be backfilled */
@@ -2748,7 +2748,7 @@ static SQLITE_NO_TSAN int walIndexTryHdr(Wal *pWal, int *pChanged){
 static int walIndexReadHdr(Wal *pWal, int *pChanged){
   int rc;                         /* Return code */
   int badHdr;                     /* True if a header read failed */
-  volatile u32 *page0;            /* Chunk of wal-index containing header */
+  volatile u32 *__single page0;            /* Chunk of wal-index containing header */
 
   /* Ensure that page 0 of the wal-index (the page that contains the
   ** wal-index header) is mapped. Return early if an error occurs here.
@@ -2888,7 +2888,7 @@ static int walBeginShmUnreliable(Wal *pWal, int *pChanged){
   u8 *aFrame = 0;                 /* Malloc'd buffer to load entire frame */
   int szFrame;                    /* Number of bytes in buffer aFrame[] */
   u8 *aData;                      /* Pointer to data part of aFrame buffer */
-  volatile void *pDummy;          /* Dummy argument for xShmMap */
+  volatile void *__single pDummy;          /* Dummy argument for xShmMap */
   int rc;                         /* Return code */
   u32 aSaveCksum[2];              /* Saved copy of pWal->hdr.aFrameCksum */
 

@@ -118,7 +118,7 @@ void sqlite3BeginTrigger(
   char *zName = 0;        /* Name of the trigger */
   sqlite3 *db = pParse->db;  /* The database connection */
   int iDb;                /* The database to store the trigger in */
-  Token *pName;           /* The unqualified db name */
+  Token *__single pName;           /* The unqualified db name */
   DbFixer sFix;           /* State vector for the DB fixer */
 
   assert( pName1!=0 );   /* pName1->z might be NULL, but not pName1 itself */

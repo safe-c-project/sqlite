@@ -446,7 +446,7 @@ void sqlite3Pragma(
   char *zLeft = 0;       /* Nul-terminated UTF-8 string <id> */
   char *zRight = 0;      /* Nul-terminated UTF-8 string <value>, or NULL */
   const char *zDb = 0;   /* The database name */
-  Token *pId;            /* Pointer to <id> token */
+  Token *__single pId;            /* Pointer to <id> token */
   char *aFcntl[4];       /* Argument to SQLITE_FCNTL_PRAGMA */
   int iDb;               /* Database index for <database> */
   int rc;                      /* return value form SQLITE_FCNTL_PRAGMA */
@@ -1361,7 +1361,7 @@ void sqlite3Pragma(
 
 #ifdef SQLITE_DEBUG
   case PragTyp_STATS: {
-    Index *pIdx;
+    Index *__single pIdx;
     HashElem *i;
     pParse->nMem = 5;
     sqlite3CodeVerifySchema(pParse, iDb);

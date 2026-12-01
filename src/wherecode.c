@@ -1440,7 +1440,7 @@ static SQLITE_NOINLINE void filterPullDown(
     }else{
       u16 nEq = pLoop->u.btree.nEq;
       int r1;
-      char *zStartAff;
+      char *__single zStartAff;
 
       assert( pLoop->wsFlags & WHERE_INDEXED );
       assert( (pLoop->wsFlags & WHERE_COLUMN_IN)==0 );
@@ -2069,7 +2069,7 @@ Bitmask sqlite3WhereCodeOneLoopStart(
     int iIdxCur;                 /* The VDBE cursor for the index */
     int nExtraReg = 0;           /* Number of extra registers needed */
     int op;                      /* Instruction opcode */
-    char *zStartAff;             /* Affinity for start of range constraint */
+    char *__single zStartAff;             /* Affinity for start of range constraint */
     char *zEndAff = 0;           /* Affinity for end of range constraint */
     u8 bSeekPastNull = 0;        /* True to seek past initial nulls */
     u8 bStopAtNull = 0;          /* Add condition to terminate at NULLs */

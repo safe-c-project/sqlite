@@ -268,7 +268,7 @@ static int isLikeOrGlob(
       if( c==wc[3] && z[cnt]>0 && z[cnt]<0x80 ){
         cnt++;
       }else if( c>=0x80 ){
-        const u8 *z2 = z+cnt-1;
+        const u8 *__single z2 = z+cnt-1;
         u32 u;
         if( c==0xff                             /* (1) */
          || (u = sqlite3Utf8Read(&z2))>=0xfffd  /* (2) */
@@ -503,7 +503,7 @@ static int isAuxiliaryVtabOperator(
       sqlite3_vtab *pVtab;
       sqlite3_module *pMod;
       void (*xNotUsed)(sqlite3_context*,int,sqlite3_value**);
-      void *pNotUsed;
+      void *__single pNotUsed;
       pVtab = sqlite3GetVTable(db, pCol->y.pTab)->pVtab;
       assert( pVtab!=0 );
       assert( pVtab->pModule!=0 );
@@ -1218,7 +1218,7 @@ static void exprAnalyze(
   Bitmask prereqLeft;              /* Prerequisites of the pExpr->pLeft */
   Bitmask prereqAll;               /* Prerequisites of pExpr */
   Bitmask extraRight = 0;          /* Extra dependencies on LEFT JOIN */
-  Expr *pStr1 = 0;                 /* RHS of LIKE/GLOB operator */
+  Expr *__single pStr1 = 0;                 /* RHS of LIKE/GLOB operator */
   int isComplete = 0;              /* RHS of LIKE/GLOB ends with wildcard */
   int noCase = 0;                  /* uppercase equivalent to lowercase */
   int op;                          /* Top-level operator.  pExpr->op */
@@ -1289,7 +1289,7 @@ exprAnalyze_restart:
   pTerm->eOperator = 0;
   if( allowedOp(op) ){
     int aiCurCol[2];
-    Expr *pLeft = sqlite3ExprSkipCollate(pExpr->pLeft);
+    Expr *__single pLeft = sqlite3ExprSkipCollate(pExpr->pLeft);
     Expr *pRight = sqlite3ExprSkipCollate(pExpr->pRight);
     u16 opMask = (pTerm->prereqRight & prereqLeft)==0 ? WO_ALL : WO_EQUIV;
 
@@ -1428,7 +1428,7 @@ exprAnalyze_restart:
      && !ExprHasProperty(pExpr, EP_OuterON)
     ){
       Expr *pNewExpr;
-      Expr *pLeft = pExpr->pLeft;
+      Expr *__single pLeft = pExpr->pLeft;
       int idxNew;
       WhereTerm *pNewTerm;
  

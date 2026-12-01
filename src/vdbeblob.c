@@ -145,7 +145,7 @@ int sqlite3_blob_open(
   int nAttempt = 0;
   int iCol;               /* Index of zColumn in row-record */
   int rc = SQLITE_OK;
-  char *zErr = 0;
+  char *__single zErr = 0;
   Table *pTab;
   Incrblob *pBlob = 0;
   int iDb;
@@ -430,7 +430,7 @@ static SQLITE_NOINLINE int blobReadWriteRetry(
 ){
   int rc;
   sqlite3_int64 iRow;
-  char *zErr = 0;
+  char *__single zErr = 0;
   sqlite3 *db = p->db;
 
   sqlite3BtreeEnterCursor(p->pCsr);
@@ -611,7 +611,7 @@ int sqlite3_blob_reopen(sqlite3_blob *pBlob, sqlite3_int64 iRow){
     */
     rc = SQLITE_ABORT;
   }else{
-    char *zErr;
+    char *__single zErr;
     (sqlite3VdbeFromStmt(p->pStmt))->rc = SQLITE_OK;
     rc = blobSeekToRow(p, iRow, &zErr);
     if( rc!=SQLITE_OK ){

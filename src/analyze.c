@@ -1461,7 +1461,7 @@ void sqlite3Analyze(Parse *pParse, Token *pName1, Token *pName2){
   char *z, *zDb;
   Table *pTab;
   Index *pIdx;
-  Token *pTableName;
+  Token *__single pTableName;
   Vdbe *v;
 
   /* Read the database schema. If an error occurs, leave an error message

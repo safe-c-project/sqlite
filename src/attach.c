@@ -103,8 +103,8 @@ static void attachFunc(
   unsigned int flags;
   Db *aNew;                 /* New array of Db pointers */
   Db *pNew = 0;             /* Db object for the newly attached database */
-  char *zErrDyn = 0;
-  sqlite3_vfs *pVfs;
+  char *__single zErrDyn = 0;
+  sqlite3_vfs *__single pVfs;
 
   UNUSED_PARAMETER(NotUsed);
   zFile = (const char *)sqlite3_value_text(argv[0]);
@@ -122,7 +122,7 @@ static void attachFunc(
     /* This is not a real ATTACH.  Instead, this routine is being called
     ** from sqlite3_deserialize() to close database db->init.iDb and
     ** reopen it as a MemDB */
-    Btree *pNewBt = 0;
+    Btree *__single pNewBt = 0;
 
     pNew = &db->aDb[db->init.iDb];
     assert( pNew->pBt!=0 );

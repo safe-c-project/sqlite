@@ -1309,7 +1309,7 @@ void sqlite3StartTable(
   sqlite3 *db = pParse->db;
   Vdbe *v;
   int iDb;         /* Database number to create the table in */
-  Token *pName;    /* Unqualified name of the table to create */
+  Token *__single pName;    /* Unqualified name of the table to create */
 
   if( db->init.busy && db->init.newTnum==1 ){
     /* Special case:  Parsing the sqlite_schema or sqlite_temp_schema schema */
@@ -3136,7 +3136,7 @@ void sqlite3CreateView(
   const char *z;
   Token sEnd;
   DbFixer sFix;
-  Token *pName = 0;
+  Token *__single pName = 0;
   int iDb;
   sqlite3 *db = pParse->db;
 
@@ -4108,11 +4108,11 @@ void sqlite3CreateIndex(
   sqlite3 *db = pParse->db;
   Db *pDb;             /* The specific table containing the indexed database */
   int iDb;             /* Index of the database that is being written */
-  Token *pName = 0;    /* Unqualified name of the index to create */
+  Token *__single pName = 0;    /* Unqualified name of the index to create */
   struct ExprList_item *pListItem; /* For looping over pList */
   int nExtra = 0;                  /* Space allocated for zExtra[] */
   int nExtraCol;                   /* Number of extra columns needed */
-  char *zExtra = 0;                /* Extra space after the Index object */
+  char *__single zExtra = 0;                /* Extra space after the Index object */
   Index *pPk = 0;      /* PRIMARY KEY index for WITHOUT ROWID tables */
 
   assert( db->pParse==pParse );
@@ -5480,7 +5480,7 @@ int sqlite3OpenTempDatabase(Parse *pParse){
   sqlite3 *db = pParse->db;
   if( db->aDb[1].pBt==0 && !pParse->explain ){
     int rc;
-    Btree *pBt;
+    Btree *__single pBt;
     static const int flags =
           SQLITE_OPEN_READWRITE |
           SQLITE_OPEN_CREATE |
@@ -5722,7 +5722,7 @@ void sqlite3Reindex(Parse *pParse, Token *pName1, Token *pName2){
   const char *zDb = 0;        /* Name of the database */
   int iReDb = -1;             /* The database index number */
   sqlite3 *db = pParse->db;   /* The database connection */
-  Token *pObjName;            /* Name of the table or index to be reindexed */
+  Token *__single pObjName;            /* Name of the table or index to be reindexed */
   int bMatch = 0;             /* At least one name match */
   const char *zColl = 0;      /* Rebuild indexes using this collation */
   Table *pReTab = 0;          /* Rebuild all indexes of this table */

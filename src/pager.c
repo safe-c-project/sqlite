@@ -2358,7 +2358,7 @@ static int pager_playback_one_page(
   int isSavepnt                 /* True for a savepoint rollback */
 ){
   int rc;
-  PgHdr *pPg;                   /* An existing page in the cache */
+  PgHdr *__single pPg;                   /* An existing page in the cache */
   Pgno pgno;                    /* The page number of a page in journal */
   u32 cksum;                    /* Checksum used for sanity checking */
   char *aData;                  /* Temporary storage for the page */
@@ -2667,7 +2667,7 @@ static int pager_delsuper(Pager *pPager, const char *zSuper){
         goto delsuper_out;
       }
       if( exists ){
-        char *zSuperPtr = 0;
+        char *__single zSuperPtr = 0;
 
         /* One of the journals pointed to by the super-journal exists.
         ** Open it and check if it points at the super-journal. If
@@ -2894,7 +2894,7 @@ static int pager_playback(Pager *pPager, int isHot){
   Pgno mxPg = 0;           /* Size of the original file in pages */
   int rc;                  /* Result code of a subroutine */
   int res = 1;             /* Value returned by sqlite3OsAccess() */
-  char *zSuper = 0;        /* Name of super-journal file if any */
+  char *__single zSuper = 0;        /* Name of super-journal file if any */
   int needPagerReset;      /* True to reset page prior to first page rollback */
   int nPlayback = 0;       /* Total number of pages restored from journal */
   u32 savedPageSize = pPager->pageSize;
@@ -5626,7 +5626,7 @@ static int getPageNormal(
   int rc = SQLITE_OK;
   PgHdr *pPg;
   u8 noContent;                   /* True if PAGER_GET_NOCONTENT is set */
-  sqlite3_pcache_page *pBase;
+  sqlite3_pcache_page *__single pBase;
 
   assert( pPager->errCode==SQLITE_OK );
   assert( pPager->eState>=PAGER_READER );
@@ -5730,7 +5730,7 @@ static int getPageMMap(
   int flags           /* PAGER_GET_XXX flags */
 ){
   int rc = SQLITE_OK;
-  PgHdr *pPg = 0;
+  PgHdr *__single pPg = 0;
   u32 iFrame = 0;                 /* Frame to read from WAL file */
 
   /* It is acceptable to use a read-only (mmap) page for any page except
@@ -5763,7 +5763,7 @@ static int getPageMMap(
     }
   }
   if( bMmapOk && iFrame==0 ){
-    void *pData = 0;
+    void *__single pData = 0;
     rc = sqlite3OsFetch(pPager->fd,
         (i64)(pgno-1) * pPager->pageSize, pPager->pageSize, &pData
     );
@@ -6260,7 +6260,7 @@ static SQLITE_NOINLINE int pagerWriteLargeSector(PgHdr *pPg){
 
   for(ii=0; ii<nPage && rc==SQLITE_OK; ii++){
     Pgno pg = pg1+ii;
-    PgHdr *pPage;
+    PgHdr *__single pPage;
     if( pg==pPg->pgno || !sqlite3BitvecTest(pPager->pInJournal, pg) ){
       if( pg!=PAGER_SJ_PGNO(pPager) ){
         rc = sqlite3PagerGet(pPager, pg, &pPage, 0);
@@ -6426,7 +6426,7 @@ static int pager_incr_changecounter(Pager *pPager, int isDirectMode){
 #endif
 
   if( !pPager->changeCountDone && pPager->dbSize>0 ){
-    PgHdr *pPgHdr;                /* Reference to page 1 */
+    PgHdr *__single pPgHdr;                /* Reference to page 1 */
 
     assert( !pPager->tempFile && isOpen(pPager->fd) );
 
@@ -6583,7 +6583,7 @@ int sqlite3PagerCommitPhaseOne(
   }else{
     PgHdr *pList;
     if( pagerUseWal(pPager) ){
-      PgHdr *pPageOne = 0;
+      PgHdr *__single pPageOne = 0;
       pList = sqlite3PcacheDirtyList(pPager->pPCache);
       if( pList==0 ){
         /* Must have at least one page for the WAL commit flag.
@@ -7373,7 +7373,7 @@ int sqlite3PagerMovepage(Pager *pPager, DbPage *pPg, Pgno pgno, int isCommit){
     ** it is synced into the journal file. This way, it may end up in
     ** the journal file twice, but that is not a problem.
     */
-    PgHdr *pPgHdr;
+    PgHdr *__single pPgHdr;
     rc = sqlite3PagerGet(pPager, needSyncPgno, &pPgHdr, 0);
     if( rc!=SQLITE_OK ){
       if( needSyncPgno<=pPager->dbOrigSize ){

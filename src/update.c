@@ -63,7 +63,7 @@ static SQLITE_NOINLINE void columnDefaultUncommonCase(
   Table *pTab,      /* The table */
   Column *pCol      /* Which column of the table */
 ){
-  sqlite3_value *pValue = 0;
+  sqlite3_value *__single pValue = 0;
   u8 enc = ENC(sqlite3VdbeDb(v));
   Parse *pParse = sqlite3VdbeParser(v);
   assert( !IsView(pTab) );

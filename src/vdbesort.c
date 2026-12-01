@@ -562,7 +562,7 @@ static int vdbePmaReadBlob(
     while( nRem>0 ){
       int rc;                     /* vdbePmaReadBlob() return code */
       int nCopy;                  /* Number of bytes to copy */
-      u8 *aNext = 0;              /* Pointer to buffer to copy data from */
+      u8 *__single aNext = 0;              /* Pointer to buffer to copy data from */
 
       nCopy = nRem;
       if( nRem>p->nBuffer ) nCopy = p->nBuffer;
@@ -594,7 +594,7 @@ static int vdbePmaReadVarint(PmaReader *p, u64 *pnOut){
     if( iBuf && (p->nBuffer-iBuf)>=9 ){
       p->iReadOff += sqlite3GetVarint(&p->aBuffer[iBuf], pnOut);
     }else{
-      u8 aVarint[16], *a;
+      u8 aVarint[16], *__single a;
       int i = 0, rc;
       do{
         rc = vdbePmaReadBlob(p, 1, &a);
@@ -1452,7 +1452,7 @@ void sqlite3VdbeSorterClose(sqlite3 *db, VdbeCursor *pCsr){
 */
 static void vdbeSorterExtendFile(sqlite3 *db, sqlite3_file *pFd, i64 nByte){
   if( nByte<=(i64)(db->nMaxSorterMmap) && pFd->pMethods->iVersion>=3 ){
-    void *p = 0;
+    void *__single p = 0;
     int chunksize = 4*1024;
     sqlite3OsFileControlHint(pFd, SQLITE_FCNTL_CHUNK_SIZE, &chunksize);
     sqlite3OsFileControlHint(pFd, SQLITE_FCNTL_SIZE_HINT, &nByte);
@@ -1515,7 +1515,7 @@ static SorterRecord *vdbeSorterMerge(
   SorterRecord *p1,               /* First list to merge */
   SorterRecord *p2                /* Second list to merge */
 ){
-  SorterRecord *pFinal = 0;
+  SorterRecord *__single pFinal = 0;
   SorterRecord **pp = &pFinal;
   int bCached = 0;
 
@@ -2554,7 +2554,7 @@ static int vdbeSorterAddToTree(
   int nDiv = 1;
   int i;
   MergeEngine *p = pRoot;
-  IncrMerger *pIncr;
+  IncrMerger *__single pIncr;
 
   rc = vdbeIncrMergerNew(pTask, pLeaf, &pIncr);
 
@@ -2622,7 +2622,7 @@ static int vdbeSorterMergeTreeBuild(
     SortSubtask *pTask = &pSorter->aTask[iTask];
     assert( pTask->nPMA>0 || SQLITE_MAX_WORKER_THREADS>0 );
     if( SQLITE_MAX_WORKER_THREADS==0 || pTask->nPMA ){
-      MergeEngine *pRoot = 0;     /* Root node of tree for this task */
+      MergeEngine *__single pRoot = 0;     /* Root node of tree for this task */
       int nDepth = vdbeSorterTreeDepth(pTask->nPMA);
       i64 iReadOff = 0;
 
@@ -2634,7 +2634,7 @@ static int vdbeSorterMergeTreeBuild(
         pRoot = vdbeMergeEngineNew(SORTER_MAX_MERGE_COUNT);
         if( pRoot==0 ) rc = SQLITE_NOMEM_BKPT;
         for(i=0; i<pTask->nPMA && rc==SQLITE_OK; i += SORTER_MAX_MERGE_COUNT){
-          MergeEngine *pMerger = 0; /* New level-0 PMA merger */
+          MergeEngine *__single pMerger = 0; /* New level-0 PMA merger */
           int nReader;              /* Number of level-0 PMAs to merge */
 
           nReader = MIN(pTask->nPMA - i, SORTER_MAX_MERGE_COUNT);
@@ -2681,7 +2681,7 @@ static int vdbeSorterMergeTreeBuild(
 static int vdbeSorterSetupMerge(VdbeSorter *pSorter){
   int rc;                         /* Return code */
   SortSubtask *pTask0 = &pSorter->aTask[0];
-  MergeEngine *pMain = 0;
+  MergeEngine *__single pMain = 0;
 #if SQLITE_MAX_WORKER_THREADS
   sqlite3 *db = pTask0->pSorter->db;
   int i;

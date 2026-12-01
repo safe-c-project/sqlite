@@ -761,7 +761,7 @@ static void codeVectorCompare(
   sqlite3VdbeAddOp2(v, OP_Integer, 1, dest);
   for(i=0; 1 /*Loop exits by "break"*/; i++){
     int regFree1 = 0, regFree2 = 0;
-    Expr *pL = 0, *pR = 0;
+    Expr *__single pL = 0, *__single pR = 0;
     Expr tmp1, tmp2;
     int r1, r2;
     assert( i>=0 && i<nLeft );
@@ -1992,7 +1992,7 @@ IdList *sqlite3IdListDup(sqlite3 *db, const IdList *p){
   return pNew;
 }
 Select *sqlite3SelectDup(sqlite3 *db, const Select *pDup, int flags){
-  Select *pRet = 0;
+  Select *__single pRet = 0;
   Select *pNext = 0;
   Select **pp = &pRet;
   const Select *p;
@@ -6831,7 +6831,7 @@ static SQLITE_NOINLINE int exprCompareVariable(
 ){
   int res = 2;
   int iVar;
-  sqlite3_value *pL, *pR = 0;
+  sqlite3_value *pL, *__single pR = 0;
  
   if( pExpr->op==TK_VARIABLE && pVar->iColumn==pExpr->iColumn ){
     return 0;

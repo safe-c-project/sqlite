@@ -568,7 +568,7 @@ static int vtabCallConstructor(
   int rc;
   const char *const*azArg;
   int nArg = pTab->u.vtab.nArg;
-  char *zErr = 0;
+  char *__single zErr = 0;
   char *zModuleName;
   int iDb;
   VtabCtx *pCtx;
@@ -716,7 +716,7 @@ int sqlite3VtabCallConnect(Parse *pParse, Table *pTab){
     sqlite3ErrorMsg(pParse, "no such module: %s", zModule);
     rc = SQLITE_ERROR;
   }else{
-    char *zErr = 0;
+    char *__single zErr = 0;
     rc = vtabCallConstructor(db, pTab, pMod, pMod->pModule->xConnect, &zErr);
     if( rc!=SQLITE_OK ){
       sqlite3ErrorMsg(pParse, "%s", zErr);
@@ -1175,7 +1175,7 @@ FuncDef *sqlite3VtabOverloadFunction(
   sqlite3_vtab *pVtab;
   sqlite3_module *pMod;
   void (*xSFunc)(sqlite3_context*,int,sqlite3_value**) = 0;
-  void *pArg = 0;
+  void *__single pArg = 0;
   FuncDef *pNew;
   int rc = 0;
 
@@ -1302,7 +1302,7 @@ void sqlite3VtabMakeWritable(Parse *pParse, Table *pTab){
 int sqlite3VtabEponymousTableInit(Parse *pParse, Module *pMod){
   const sqlite3_module *pModule = pMod->pModule;
   Table *pTab;
-  char *zErr = 0;
+  char *__single zErr = 0;
   int rc;
   sqlite3 *db = pParse->db;
   if( pMod->pEpoTab ) return 1;

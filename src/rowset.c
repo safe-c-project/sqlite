@@ -309,7 +309,7 @@ static void rowSetTreeToList(
 ){
   assert( pIn!=0 );
   if( pIn->pLeft ){
-    struct RowSetEntry *p;
+    struct RowSetEntry *__single p;
     rowSetTreeToList(pIn->pLeft, ppFirst, &p);
     p->pRight = pIn;
   }else{
@@ -462,7 +462,7 @@ int sqlite3RowSetTest(RowSet *pRowSet, int iBatch, sqlite3_int64 iRowid){
           pTree->pLeft = rowSetListToTree(p);
           break;
         }else{
-          struct RowSetEntry *pAux, *pTail;
+          struct RowSetEntry *__single pAux, *pTail;
           rowSetTreeToList(pTree->pLeft, &pAux, &pTail);
           pTree->pLeft = 0;
           p = rowSetEntryMerge(pAux, p);

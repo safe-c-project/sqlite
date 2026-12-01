@@ -1078,7 +1078,7 @@ void sqlite3FkCheck(
   for(iPass=0; iPass<2; iPass++){
     for(pFKey=pTab->u.tab.pFKey; pFKey; pFKey=pFKey->pNextFrom){
       Table *pTo;                   /* Parent table of foreign key pFKey */
-      Index *pIdx = 0;              /* Index on key columns in pTo */
+      Index *__single pIdx = 0;              /* Index on key columns in pTo */
       int *aiFree = 0;
       int *aiCol;
       int iCol;
@@ -1284,7 +1284,7 @@ u32 sqlite3FkOldmask(
       for(i=0; i<p->nCol; i++) mask |= COLUMN_MASK(p->aCol[i].iFrom);
     }
     for(p=sqlite3FkReferences(pTab); p; p=p->pNextTo){
-      Index *pIdx = 0;
+      Index *__single pIdx = 0;
       sqlite3FkLocateIndex(pParse, pTab, p, &pIdx, 0);
       if( pIdx ){
         for(i=0; i<pIdx->nKeyCol; i++){
@@ -1421,7 +1421,7 @@ static Trigger *fkActionTrigger(
   if( action!=OE_None && !pTrigger ){
     char const *zFrom;            /* Name of child table */
     int nFrom;                    /* Length in bytes of zFrom */
-    Index *pIdx = 0;              /* Parent key index for this FK */
+    Index *__single pIdx = 0;              /* Parent key index for this FK */
     int *aiCol = 0;               /* child table cols -> parent key cols */
     TriggerStep *pStep = 0;        /* First (only) step of trigger program */
     Expr *pWhere = 0;             /* WHERE clause of trigger step */

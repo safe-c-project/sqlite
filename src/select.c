@@ -6022,7 +6022,7 @@ static int resolveFromTermToCte(
   SrcItem *pFrom                  /* The FROM clause term to check */
 ){
   Cte *pCte;               /* Matched CTE (or NULL if no match) */
-  With *pWith;             /* The matching WITH */
+  With *__single pWith;             /* The matching WITH */
 
   assert( pFrom->pSTab==0 );
   if( pParse->pWith==0 ){
@@ -8052,7 +8052,7 @@ int sqlite3Select(
   SortCtx sSort;         /* Info on how to code the ORDER BY clause */
   int iEnd;              /* Address of the end of the query */
   sqlite3 *db;           /* The database connection */
-  ExprList *pMinMaxOrderBy = 0;  /* Added ORDER BY for min/max queries */
+  ExprList *__single pMinMaxOrderBy = 0;  /* Added ORDER BY for min/max queries */
   u8 minMaxFlag;                 /* Flag for min/max queries */
 
   db = pParse->db;

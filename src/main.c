@@ -3402,7 +3402,7 @@ static int openDatabase(
   sqlite3 *db;                    /* Store allocated handle here */
   int rc;                         /* Return code */
   int isThreadsafe;               /* True for threadsafe connections */
-  char *zOpen = 0;                /* Filename argument to pass to BtreeOpen() */
+  char *__single zOpen = 0;                /* Filename argument to pass to BtreeOpen() */
   char *zErrMsg = 0;              /* Error message from sqlite3ParseUri() */
   int i;                          /* Loop counter */
 
@@ -4096,7 +4096,7 @@ int sqlite3_table_column_metadata(
   int *pAutoinc               /* OUTPUT: True if column is auto-increment */
 ){
   int rc;
-  char *zErrMsg = 0;
+  char *__single zErrMsg = 0;
   Table *pTab = 0;
   Column *pCol = 0;
   int iCol = 0;
