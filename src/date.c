@@ -137,7 +137,7 @@ static int getDigits(const char *zDate, const char *zFormat, ...){
     if( val<(int)min || val>(int)max || (nextC!=0 && nextC!=*zDate) ){
       goto end_getDigits;
     }
-    *va_arg(ap,int*) = val;
+    *SQLITE_VA_PTR(ap,int*) = val;
     zDate++;
     cnt++;
     zFormat += 4;

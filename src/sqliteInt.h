@@ -718,6 +718,25 @@ sqlite3SafecTransient(void){
 #endif
 
 /*
+** va_arg() reads an argument as the type the caller was told to pass: by a
+** printf format, or by the documentation of an sqlite3_config(),
+** sqlite3_db_config() or sqlite3_test_control() verb.  Nothing can check
+** that, so under Safe C each read is trusted, one argument at a time.
+** SQLITE_VA_PTR reads a pointer, as a pointer to one object.
+*/
+#ifdef __SAFE_C__
+# define SQLITE_VA_ARG(AP,T) \
+    ({ T sqlite3VaArg_; __unsafe { sqlite3VaArg_ = va_arg(AP,T); } sqlite3VaArg_; })
+# define SQLITE_VA_PTR(AP,T) \
+    ({ T __single sqlite3VaArg_; \
+       __unsafe { sqlite3VaArg_ = __unsafe_forge_single(T, va_arg(AP,T)); } \
+       sqlite3VaArg_; })
+#else
+# define SQLITE_VA_ARG(AP,T) va_arg(AP,T)
+# define SQLITE_VA_PTR(AP,T) va_arg(AP,T)
+#endif
+
+/*
 ** Use a macro to replace memcpy() if compiled with SQLITE_INLINE_MEMCPY.
 ** This allows better measurements of where memcpy() is used when running
 ** cachegrind.  But this macro version of memcpy() is very slow so it

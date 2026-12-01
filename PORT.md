@@ -86,6 +86,7 @@ pointers become structs. Plain builds are unchanged.
 | vdbeaux.c `allocSpace()` | carves memory for a prepared statement's cells and cursors out of the space left over after its opcodes; marked `alloc_size`, so its callers get pointers with the bounds asked for |
 | vdbe.h `sqlite3VdbeFromStmt()`, `sqlite3VdbeToStmt()` | `sqlite3_stmt` is never defined; every one SQLite hands out is a `Vdbe`. They replace 46 casts in vdbeapi.c, vdbeblob.c, prepare.c and legacy.c |
 | os_unix.c `unixFileOf()`, `unixFileBase()` | a `unixFile` begins with its `sqlite3_file`; every file this VFS is handed was set up by it. They replace 61 casts |
+| `SQLITE_VA_ARG`, `SQLITE_VA_PTR` (sqliteInt.h), 117 uses in main.c, printf.c, date.c, vdbeaux.c, vtab.c, btree.c | each reads one variadic argument as the type a printf format or a documented `sqlite3_config()`, `sqlite3_db_config()`, `sqlite3_test_control()` or `sqlite3_vtab_config()` verb says the caller passed; nothing can check that. The `__unsafe` block holds only the `va_arg` |
 
 ## Other changes
 
@@ -112,3 +113,4 @@ pointers become structs. Plain builds are unchanged.
 | 2026-12-01 | 5,266 | `sqlite3.h` gains `SQLITE_NOESCAPE` (`_Noescape` under Safe C, nothing otherwise) on `sqlite3_stricmp`, `sqlite3_strnicmp`, `sqlite3_strglob`, `sqlite3_strlike`, `sqlite3_result_error`, `sqlite3_str_appendall`, `sqlite3_exec`, and on their entries in `sqlite3ext.h` |
 | 2026-12-01 | 5,162 | casts between `sqlite3_stmt` and `Vdbe` go through two trusted functions |
 | 2026-12-01 | 5,111 | casts between `sqlite3_file` and `unixFile` go through two trusted functions |
+| 2026-12-01 | 4,975 | every `va_arg` read is one trusted macro use (`SQLITE_VA_ARG`, `SQLITE_VA_PTR`) |

@@ -251,7 +251,7 @@ void sqlite3_str_vappendf(
 
   bufpt = 0;
   if( (pAccum->printfFlags & SQLITE_PRINTF_SQLFUNC)!=0 ){
-    pArgList = va_arg(ap, PrintfArguments*);
+    pArgList = SQLITE_VA_PTR(ap,PrintfArguments*);
     bArgList = 1;
   }else{
     bArgList = 0;
@@ -325,7 +325,7 @@ void sqlite3_str_vappendf(
           if( bArgList ){
             width = (int)getIntArg(pArgList);
           }else{
-            width = va_arg(ap,int);
+            width = SQLITE_VA_ARG(ap,int);
           }
           if( width<0 ){
             flag_leftjustify = 1;
@@ -348,7 +348,7 @@ void sqlite3_str_vappendf(
             if( bArgList ){
               precision = (int)getIntArg(pArgList);
             }else{
-              precision = va_arg(ap,int);
+              precision = SQLITE_VA_ARG(ap,int);
             }
             if( precision<0 ){
               precision = precision >= -2147483647 ? -precision : -1;
@@ -441,12 +441,12 @@ void sqlite3_str_vappendf(
             v = getIntArg(pArgList);
           }else if( flag_long ){
             if( flag_long==2 ){
-              v = va_arg(ap,i64) ;
+              v = SQLITE_VA_ARG(ap,i64) ;
             }else{
-              v = va_arg(ap,long int);
+              v = SQLITE_VA_ARG(ap,long int);
             }
           }else{
-            v = va_arg(ap,int);
+            v = SQLITE_VA_ARG(ap,int);
           }
           if( v<0 ){
             testcase( v==SMALLEST_INT64 );
@@ -463,12 +463,12 @@ void sqlite3_str_vappendf(
             longvalue = (u64)getIntArg(pArgList);
           }else if( flag_long ){
             if( flag_long==2 ){
-              longvalue = va_arg(ap,u64);
+              longvalue = SQLITE_VA_ARG(ap,u64);
             }else{
-              longvalue = va_arg(ap,unsigned long int);
+              longvalue = SQLITE_VA_ARG(ap,unsigned long int);
             }
           }else{
-            longvalue = va_arg(ap,unsigned int);
+            longvalue = SQLITE_VA_ARG(ap,unsigned int);
           }
           prefix = 0;
         }
@@ -565,7 +565,7 @@ void sqlite3_str_vappendf(
         if( bArgList ){
           realvalue = getDoubleArg(pArgList);
         }else{
-          realvalue = va_arg(ap,double);
+          realvalue = SQLITE_VA_ARG(ap,double);
         }
         if( precision<0 ) precision = 6;         /* Set default precision */
         if( precision>SQLITE_FP_PRECISION_LIMIT ){
@@ -796,7 +796,7 @@ void sqlite3_str_vappendf(
       }
       case etSIZE:
         if( !bArgList ){
-          *(va_arg(ap,int*)) = pAccum->nChar;
+          *(SQLITE_VA_PTR(ap,int*)) = pAccum->nChar;
         }
         length = width = 0;
         break;
@@ -820,7 +820,7 @@ void sqlite3_str_vappendf(
             buf[0] = 0;
           }
         }else{
-          unsigned int ch = va_arg(ap,unsigned int);
+          unsigned int ch = SQLITE_VA_ARG(ap,unsigned int);
           length = sqlite3AppendOneUtf8Character(buf, ch);
         }
         if( precision>1 ){
@@ -854,7 +854,7 @@ void sqlite3_str_vappendf(
           bufpt = getTextArg(pArgList);
           xtype = etSTRING;
         }else{
-          bufpt = va_arg(ap,char*);
+          bufpt = SQLITE_VA_PTR(ap,char*);
         }
         if( bufpt==0 ){
           bufpt = "";
@@ -909,7 +909,7 @@ void sqlite3_str_vappendf(
         if( bArgList ){
           escarg = getTextArg(pArgList);
         }else{
-          escarg = va_arg(ap,char*);
+          escarg = SQLITE_VA_PTR(ap,char*);
         }
         iStart = sqlite3_str_length(pAccum);
         if( escarg==0 ){
@@ -989,7 +989,7 @@ void sqlite3_str_vappendf(
         if( bArgList ){
           escarg = getTextArg(pArgList);
         }else{
-          escarg = va_arg(ap,char*);
+          escarg = SQLITE_VA_PTR(ap,char*);
         }
         if( escarg==0 ){
           escarg = (xtype==etESCAPE_Q ? "NULL" : "(NULL)");
@@ -1089,14 +1089,14 @@ void sqlite3_str_vappendf(
         if( (pAccum->printfFlags & SQLITE_PRINTF_INTERNAL)==0 ) return;
         if( flag_alternateform ){
           /* %#T means an Expr pointer that uses Expr.u.zToken */
-          Expr *pExpr = va_arg(ap,Expr*);
+          Expr *pExpr = SQLITE_VA_PTR(ap,Expr*);
           if( ALWAYS(pExpr) && ALWAYS(!ExprHasProperty(pExpr,EP_IntValue)) ){
             sqlite3_str_appendall(pAccum, (const char*)pExpr->u.zToken);
             sqlite3RecordErrorOffsetOfExpr(pAccum->db, pExpr);
           }
         }else{
           /* %T means a Token pointer */
-          Token *pToken = va_arg(ap, Token*);
+          Token *pToken = SQLITE_VA_PTR(ap,Token*);
           assert( bArgList==0 );
           if( pToken && pToken->n ){
             sqlite3_str_append(pAccum, (const char*)pToken->z, pToken->n);
@@ -1109,7 +1109,7 @@ void sqlite3_str_vappendf(
       case etSRCITEM: {
         SrcItem *pItem;
         if( (pAccum->printfFlags & SQLITE_PRINTF_INTERNAL)==0 ) return;
-        pItem = va_arg(ap, SrcItem*);
+        pItem = SQLITE_VA_PTR(ap,SrcItem*);
         assert( bArgList==0 );
         if( pItem->zAlias && !flag_altform2 ){
           sqlite3_str_appendall(pAccum, pItem->zAlias);

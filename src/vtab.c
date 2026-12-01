@@ -1405,7 +1405,7 @@ int sqlite3_vtab_config(sqlite3 *db, int op, ...){
     va_start(ap, op);
     switch( op ){
       case SQLITE_VTAB_CONSTRAINT_SUPPORT: {
-        p->pVTable->bConstraint = (u8)va_arg(ap, int);
+        p->pVTable->bConstraint = (u8)SQLITE_VA_ARG(ap,int);
         break;
       }
       case SQLITE_VTAB_INNOCUOUS: {

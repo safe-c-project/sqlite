@@ -1012,13 +1012,13 @@ void sqlite3BtreeCursorHint(BtCursor *pCur, int eHintType, ...){
     Walker w;
     memset(&w, 0, sizeof(w));
     w.xExprCallback = sqlite3CursorRangeHintExprCheck;
-    pExpr = va_arg(ap, Expr*);
-    w.u.aMem = va_arg(ap, Mem*);
+    pExpr = SQLITE_VA_PTR(ap,Expr*);
+    w.u.aMem = SQLITE_VA_PTR(ap,Mem*);
     assert( pExpr!=0 );
     assert( w.u.aMem!=0 );
     sqlite3WalkExpr(&w, pExpr);
   }else if( ALWAYS(eHintType==BTREE_HINT_TABLECURSOR) ){
-    BtCursor *pCsr = va_arg(ap, BtCursor*);
+    BtCursor *pCsr = SQLITE_VA_PTR(ap,BtCursor*);
     assert( pCur->pCursorHintTableCursor==0 
          || pCur->pCursorHintTableCursor==pCsr
     );
