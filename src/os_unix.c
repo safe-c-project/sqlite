@@ -311,6 +311,22 @@ struct unixFile {
 #endif
 };
 
+/*
+** A unixFile begins with its sqlite3_file, as every VFS file object does.
+** These convert between the two views of one object.
+*/
+#ifdef __SAFE_C__
+/* Trusted: every sqlite3_file this VFS is handed was set up as a unixFile */
+__unsafe static unixFile *unixFileOf(sqlite3_file *id){ return unixFileOf(id); }
+/* Trusted: a unixFile seen as the sqlite3_file it begins with */
+__unsafe static sqlite3_file *unixFileBase(unixFile *p){
+  return (sqlite3_file*)p;
+}
+#else
+# define unixFileOf(X)   ((unixFile*)(X))
+# define unixFileBase(X) ((sqlite3_file*)(X))
+#endif
+
 /* This variable holds the process id (pid) from when the xRandomness()
 ** method was called.  If xOpen() is called from a different process id,
 ** indicating that a fork() has occurred, the PRNG will be reset.
@@ -1677,7 +1693,7 @@ static void verifyDbFile(unixFile *pFile){
 static int unixCheckReservedLock(sqlite3_file *id, int *pResOut){
   int rc = SQLITE_OK;
   int reserved = 0;
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
 
   SimulateIOError( return SQLITE_IOERR_CHECKRESERVEDLOCK; );
 
@@ -1905,7 +1921,7 @@ static int unixLock(sqlite3_file *id, int eFileLock){
   ** locks have cleared.
   */
   int rc = SQLITE_OK;
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   unixInodeInfo *pInode;
   struct flock lock;
   int tErrno = 0;
@@ -2122,7 +2138,7 @@ static void setPendingFd(unixFile *pFile){
 ** remove the write lock on a region when a read lock is set.
 */
 static int posixUnlock(sqlite3_file *id, int eFileLock, int handleNFSUnlock){
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   unixInodeInfo *pInode;
   struct flock lock;
   int rc = SQLITE_OK;
@@ -2283,7 +2299,7 @@ end_unlock:
 */
 static int unixUnlock(sqlite3_file *id, int eFileLock){
 #if SQLITE_MAX_MMAP_SIZE>0
-  assert( eFileLock==SHARED_LOCK || ((unixFile *)id)->nFetchOut==0 );
+  assert( eFileLock==SHARED_LOCK || (unixFileOf(id))->nFetchOut==0 );
 #endif
   return posixUnlock(id, eFileLock, 0);
 }
@@ -2304,7 +2320,7 @@ static void unixUnmapfile(unixFile *pFd);
 ** vxworksReleaseFileId() routine.
 */
 static int closeUnixFile(sqlite3_file *id){
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
 #if SQLITE_MAX_MMAP_SIZE>0
   unixUnmapfile(pFile);
 #endif
@@ -2340,7 +2356,7 @@ static int closeUnixFile(sqlite3_file *id){
 */
 static int unixClose(sqlite3_file *id){
   int rc = SQLITE_OK;
-  unixFile *pFile = (unixFile *)id;
+  unixFile *pFile = unixFileOf(id);
   unixInodeInfo *pInode = pFile->pInode;
 
   assert( pInode!=0 );
@@ -2451,7 +2467,7 @@ static int nolockClose(sqlite3_file *id) {
 ** is assumed another client holds RESERVED if the lock-file exists.
 */
 static int dotlockCheckReservedLock(sqlite3_file *id, int *pResOut) {
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   SimulateIOError( return SQLITE_IOERR_CHECKRESERVEDLOCK; );
 
   if( pFile->eFileLock>=SHARED_LOCK ){
@@ -2491,7 +2507,7 @@ static int dotlockCheckReservedLock(sqlite3_file *id, int *pResOut) {
 ** But we track the other locking levels internally.
 */
 static int dotlockLock(sqlite3_file *id, int eFileLock) {
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   char *zLockFile = (char *)pFile->lockingContext;
   int rc = SQLITE_OK;
 
@@ -2541,7 +2557,7 @@ static int dotlockLock(sqlite3_file *id, int eFileLock) {
 ** When the locking level reaches NO_LOCK, delete the lock file.
 */
 static int dotlockUnlock(sqlite3_file *id, int eFileLock) {
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   char *zLockFile = (char *)pFile->lockingContext;
   int rc;
 
@@ -2584,7 +2600,7 @@ static int dotlockUnlock(sqlite3_file *id, int eFileLock) {
 ** Close a file.  Make sure the lock has been released before closing.
 */
 static int dotlockClose(sqlite3_file *id) {
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   assert( id!=0 );
   dotlockUnlock(id, NO_LOCK);
   sqlite3_free(pFile->lockingContext);
@@ -2631,7 +2647,7 @@ static int robust_flock(int fd, int op){
 */
 static int flockCheckReservedLock(sqlite3_file *id, int *pResOut){
 #ifdef SQLITE_DEBUG
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
 #else
   UNUSED_PARAMETER(id);
 #endif
@@ -2690,7 +2706,7 @@ static int flockCheckReservedLock(sqlite3_file *id, int *pResOut){
 */
 static int flockLock(sqlite3_file *id, int eFileLock) {
   int rc = SQLITE_OK;
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
 
   assert( pFile );
 
@@ -2733,7 +2749,7 @@ static int flockLock(sqlite3_file *id, int eFileLock) {
 ** the requested locking level, this routine is a no-op.
 */
 static int flockUnlock(sqlite3_file *id, int eFileLock) {
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
 
   assert( pFile );
   OSTRACE(("UNLOCK  %d %d was %d pid=%d (flock)\n", pFile->h, eFileLock,
@@ -2798,7 +2814,7 @@ static int flockClose(sqlite3_file *id) {
 static int semXCheckReservedLock(sqlite3_file *id, int *pResOut) {
   int rc = SQLITE_OK;
   int reserved = 0;
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
 
   SimulateIOError( return SQLITE_IOERR_CHECKRESERVEDLOCK; );
 
@@ -2863,7 +2879,7 @@ static int semXCheckReservedLock(sqlite3_file *id, int *pResOut) {
 ** routine to lower a locking level.
 */
 static int semXLock(sqlite3_file *id, int eFileLock) {
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   sem_t *pSem = pFile->pInode->pSem;
   int rc = SQLITE_OK;
 
@@ -2896,7 +2912,7 @@ static int semXLock(sqlite3_file *id, int eFileLock) {
 ** the requested locking level, this routine is a no-op.
 */
 static int semXUnlock(sqlite3_file *id, int eFileLock) {
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   sem_t *pSem = pFile->pInode->pSem;
 
   assert( pFile );
@@ -2934,7 +2950,7 @@ static int semXUnlock(sqlite3_file *id, int eFileLock) {
  */
 static int semXClose(sqlite3_file *id) {
   if( id ){
-    unixFile *pFile = (unixFile*)id;
+    unixFile *pFile = unixFileOf(id);
     semXUnlock(id, NO_LOCK);
     assert( pFile );
     assert( unixFileMutexNotheld(pFile) );
@@ -3041,7 +3057,7 @@ static int afpSetLock(
 static int afpCheckReservedLock(sqlite3_file *id, int *pResOut){
   int rc = SQLITE_OK;
   int reserved = 0;
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   afpLockingContext *context;
 
   SimulateIOError( return SQLITE_IOERR_CHECKRESERVEDLOCK; );
@@ -3109,7 +3125,7 @@ static int afpCheckReservedLock(sqlite3_file *id, int *pResOut){
 */
 static int afpLock(sqlite3_file *id, int eFileLock){
   int rc = SQLITE_OK;
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   unixInodeInfo *pInode = pFile->pInode;
   afpLockingContext *context = (afpLockingContext *) pFile->lockingContext;
 
@@ -3291,7 +3307,7 @@ afp_end_lock:
 */
 static int afpUnlock(sqlite3_file *id, int eFileLock) {
   int rc = SQLITE_OK;
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   unixInodeInfo *pInode;
   afpLockingContext *context = (afpLockingContext *) pFile->lockingContext;
   int skipShared = 0;
@@ -3385,7 +3401,7 @@ static int afpUnlock(sqlite3_file *id, int eFileLock) {
 */
 static int afpClose(sqlite3_file *id) {
   int rc = SQLITE_OK;
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   assert( id!=0 );
   afpUnlock(id, NO_LOCK);
   assert( unixFileMutexNotheld(pFile) );
@@ -3481,7 +3497,7 @@ static int seekAndRead(unixFile *id, sqlite3_int64 offset, void *pBuf, int cnt){
     newOffset = lseek(id->h, offset, SEEK_SET);
     SimulateIOError( newOffset = -1 );
     if( newOffset<0 ){
-      storeLastErrno((unixFile*)id, errno);
+      storeLastErrno(unixFileOf(id), errno);
       return -1;
     }
     got = osRead(id->h, pBuf, cnt);
@@ -3490,7 +3506,7 @@ static int seekAndRead(unixFile *id, sqlite3_int64 offset, void *pBuf, int cnt){
     if( got<0 ){
       if( errno==EINTR ){ got = 1; continue; }
       prior = 0;
-      storeLastErrno((unixFile*)id,  errno);
+      storeLastErrno(unixFileOf(id),  errno);
       break;
     }else if( got>0 ){
       cnt -= got;
@@ -3516,7 +3532,7 @@ static int unixRead(
   int amt,
   sqlite3_int64 offset
 ){
-  unixFile *pFile = (unixFile *)id;
+  unixFile *pFile = unixFileOf(id);
   int got;
   assert( id );
   assert( offset>=0 );
@@ -3647,7 +3663,7 @@ static int unixWrite(
   int amt,
   sqlite3_int64 offset
 ){
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   int wrote = 0;
   assert( id );
   assert( amt>0 );
@@ -3911,7 +3927,7 @@ static int openDirectory(const char *zFilename, int *pFd){
 */
 static int unixSync(sqlite3_file *id, int flags){
   int rc;
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
 
   int isDataOnly = (flags&SQLITE_SYNC_DATAONLY);
   int isFullsync = (flags&0x0F)==SQLITE_SYNC_FULL;
@@ -3960,7 +3976,7 @@ static int unixSync(sqlite3_file *id, int flags){
 ** Truncate an open file to a specified size
 */
 static int unixTruncate(sqlite3_file *id, i64 nByte){
-  unixFile *pFile = (unixFile *)id;
+  unixFile *pFile = unixFileOf(id);
   int rc;
   assert( pFile );
   SimulateIOError( return SQLITE_IOERR_TRUNCATE );
@@ -4013,10 +4029,10 @@ static int unixFileSize(sqlite3_file *id, i64 *pSize){
   int rc;
   struct stat buf;
   assert( id );
-  rc = osFstat(((unixFile*)id)->h, &buf);
+  rc = osFstat((unixFileOf(id))->h, &buf);
   SimulateIOError( rc=1 );
   if( rc!=0 ){
-    storeLastErrno((unixFile*)id, errno);
+    storeLastErrno(unixFileOf(id), errno);
     return SQLITE_IOERR_FSTAT;
   }
   *pSize = buf.st_size;
@@ -4140,7 +4156,7 @@ static int unixGetTempname(int nBuf, char *zBuf);
 ** Information and control of an open file handle.
 */
 static int unixFileControl(sqlite3_file *id, int op, void *pArg){
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   switch( op ){
 #if defined(__linux__) && defined(SQLITE_ENABLE_BATCH_ATOMIC_WRITE)
     case SQLITE_FCNTL_BEGIN_ATOMIC_WRITE: {
@@ -4258,7 +4274,7 @@ static int unixFileControl(sqlite3_file *id, int op, void *pArg){
     ** unchanged.
     */
     case SQLITE_FCNTL_DB_UNCHANGED: {
-      ((unixFile*)id)->dbUpdate = 0;
+      (unixFileOf(id))->dbUpdate = 0;
       return SQLITE_OK;
     }
 #endif
@@ -4271,7 +4287,7 @@ static int unixFileControl(sqlite3_file *id, int op, void *pArg){
 
     case SQLITE_FCNTL_EXTERNAL_READER: {
 #if !defined(SQLITE_WASI) && !defined(SQLITE_OMIT_WAL)
-      return unixFcntlExternalReader((unixFile*)id, (int*)pArg);
+      return unixFcntlExternalReader(unixFileOf(id), (int*)pArg);
 #else
       *(int*)pArg = 0;
       return SQLITE_OK;
@@ -4460,7 +4476,7 @@ static void setDeviceCharacteristics(unixFile *pFile){
 ** same for both.
 */
 static int unixSectorSize(sqlite3_file *id){
-  unixFile *pFd = (unixFile*)id;
+  unixFile *pFd = unixFileOf(id);
   setDeviceCharacteristics(pFd);
   return pFd->sectorSize;
 }
@@ -4479,7 +4495,7 @@ static int unixSectorSize(sqlite3_file *id){
 ** available to turn it off and URI query parameter available to turn it off.
 */
 static int unixDeviceCharacteristics(sqlite3_file *id){
-  unixFile *pFd = (unixFile*)id;
+  unixFile *pFd = unixFileOf(id);
   setDeviceCharacteristics(pFd);
   return pFd->deviceCharacteristics;
 }
@@ -5111,7 +5127,7 @@ static int unixShmMap(
   int bExtend,                    /* True to extend file if necessary */
   void volatile **pp              /* OUT: Mapped memory */
 ){
-  unixFile *pDbFd = (unixFile*)fd;
+  unixFile *pDbFd = unixFileOf(fd);
   unixShm *p;
   unixShmNode *pShmNode;
   int rc = SQLITE_OK;
@@ -5288,7 +5304,7 @@ static int unixShmLock(
   int n,                     /* Number of locks to acquire or release */
   int flags                  /* What to do with the lock */
 ){
-  unixFile *pDbFd = (unixFile*)fd;      /* Connection holding shared memory */
+  unixFile *pDbFd = unixFileOf(fd);      /* Connection holding shared memory */
   unixShm *p;                           /* The shared memory being locked */
   unixShmNode *pShmNode;                /* The underlying file iNode */
   int rc = SQLITE_OK;                   /* Result code */
@@ -5488,7 +5504,7 @@ static void unixShmBarrier(
   UNUSED_PARAMETER(fd);
   sqlite3MemoryBarrier();         /* compiler-defined memory barrier */
   assert( fd->pMethods->xLock==nolockLock
-       || unixFileMutexNotheld((unixFile*)fd)
+       || unixFileMutexNotheld(unixFileOf(fd))
   );
   unixEnterMutex();               /* Also mutex, for redundancy */
   unixLeaveMutex();
@@ -5510,7 +5526,7 @@ static int unixShmUnmap(
   unixShm **pp;                   /* For looping over sibling connections */
   unixFile *pDbFd;                /* The underlying database file */
 
-  pDbFd = (unixFile*)fd;
+  pDbFd = unixFileOf(fd);
   p = pDbFd->pShm;
   if( p==0 ) return SQLITE_OK;
   pShmNode = p->pShmNode;
@@ -5711,7 +5727,7 @@ static int unixMapfile(unixFile *pFd, i64 nMap){
 */
 static int unixFetch(sqlite3_file *fd, i64 iOff, int nAmt, void **pp){
 #if SQLITE_MAX_MMAP_SIZE>0
-  unixFile *pFd = (unixFile *)fd;   /* The underlying database file */
+  unixFile *pFd = unixFileOf(fd);   /* The underlying database file */
 #endif
   *pp = 0;
 
@@ -5747,7 +5763,7 @@ static int unixFetch(sqlite3_file *fd, i64 iOff, int nAmt, void **pp){
 */
 static int unixUnfetch(sqlite3_file *fd, i64 iOff, void *p){
 #if SQLITE_MAX_MMAP_SIZE>0
-  unixFile *pFd = (unixFile *)fd;   /* The underlying database file */
+  unixFile *pFd = unixFileOf(fd);   /* The underlying database file */
   UNUSED_PARAMETER(iOff);
 
   /* If p==0 (unmap the entire file) then there must be no outstanding
@@ -6083,7 +6099,7 @@ static int fillInUnixFile(
   int ctrlFlags           /* Zero or more UNIXFILE_* values */
 ){
   const sqlite3_io_methods *pLockingStyle;
-  unixFile *pNew = (unixFile *)pId;
+  unixFile *pNew = unixFileOf(pId);
   int rc = SQLITE_OK;
 
   assert( pNew->pInode==NULL );
@@ -7599,7 +7615,7 @@ static int proxyCreateUnixFile(
   pUnused->flags = openFlags;
   pNew->pPreallocatedUnused = pUnused;
 
-  rc = fillInUnixFile(&dummyVfs, fd, (sqlite3_file*)pNew, path, 0);
+  rc = fillInUnixFile(&dummyVfs, fd, unixFileBase(pNew), path, 0);
   if( rc==SQLITE_OK ){
     *ppFile = pNew;
     return SQLITE_OK;
@@ -7735,7 +7751,7 @@ static int proxyConchLock(unixFile *pFile, uuid_t myHostID, int lockType){
 
   memset(&conchModTime, 0, sizeof(conchModTime));
   do {
-    rc = conchFile->pMethod->xLock((sqlite3_file*)conchFile, lockType);
+    rc = conchFile->pMethod->xLock(unixFileBase(conchFile), lockType);
     nTries ++;
     if( rc==SQLITE_BUSY ){
       /* If the lock failed (busy):
@@ -7786,10 +7802,10 @@ static int proxyConchLock(unixFile *pFile, uuid_t myHostID, int lockType){
       if( 0==proxyBreakConchLock(pFile, myHostID) ){
         rc = SQLITE_OK;
         if( lockType==EXCLUSIVE_LOCK ){
-          rc = conchFile->pMethod->xLock((sqlite3_file*)conchFile, SHARED_LOCK);
+          rc = conchFile->pMethod->xLock(unixFileBase(conchFile), SHARED_LOCK);
         }
         if( !rc ){
-          rc = conchFile->pMethod->xLock((sqlite3_file*)conchFile, lockType);
+          rc = conchFile->pMethod->xLock(unixFileBase(conchFile), lockType);
         }
       }
     }
@@ -7929,7 +7945,7 @@ static int proxyTakeConch(unixFile *pFile){
         }
         writeSize = PROXY_PATHINDEX + strlen(&writeBuffer[PROXY_PATHINDEX]);
         robust_ftruncate(conchFile->h, writeSize);
-        rc = unixWrite((sqlite3_file *)conchFile, writeBuffer, writeSize, 0);
+        rc = unixWrite(unixFileBase(conchFile), writeBuffer, writeSize, 0);
         full_fsync(conchFile->h,0,0);
         /* If we created a new conch file (not just updated the contents of a
          ** valid conch file), try to match the permissions of the database
@@ -7962,7 +7978,7 @@ static int proxyTakeConch(unixFile *pFile){
           }
         }
       }
-      conchFile->pMethod->xUnlock((sqlite3_file*)conchFile, SHARED_LOCK);
+      conchFile->pMethod->xUnlock(unixFileBase(conchFile), SHARED_LOCK);
     
     end_takeconch:
       OSTRACE(("TRANSPROXY: CLOSE  %d\n", pFile->h));
@@ -8013,7 +8029,7 @@ static int proxyTakeConch(unixFile *pFile){
           afpCtx->dbPath = pCtx->lockProxyPath;
         }
       } else {
-        conchFile->pMethod->xUnlock((sqlite3_file*)conchFile, NO_LOCK);
+        conchFile->pMethod->xUnlock(unixFileBase(conchFile), NO_LOCK);
       }
       OSTRACE(("TAKECONCH  %d %s\n", conchFile->h,
                rc==SQLITE_OK?"ok":"failed"));
@@ -8037,7 +8053,7 @@ static int proxyReleaseConch(unixFile *pFile){
            (pCtx->lockProxyPath ? pCtx->lockProxyPath : ":auto:"),
            osGetpid(0)));
   if( pCtx->conchHeld>0 ){
-    rc = conchFile->pMethod->xUnlock((sqlite3_file*)conchFile, NO_LOCK);
+    rc = conchFile->pMethod->xUnlock(unixFileBase(conchFile), NO_LOCK);
   }
   pCtx->conchHeld = 0;
   OSTRACE(("RELEASECONCH  %d %s\n", conchFile->h,
@@ -8111,7 +8127,7 @@ static int switchLockProxyPath(unixFile *pFile, const char *path) {
     pCtx->lockProxy=NULL;
     pCtx->conchHeld = 0;
     if( lockProxy!=NULL ){
-      rc=lockProxy->pMethod->xClose((sqlite3_file *)lockProxy);
+      rc=lockProxy->pMethod->xClose(unixFileBase(lockProxy));
       if( rc ) return rc;
       sqlite3_free(lockProxy);
     }
@@ -8230,7 +8246,7 @@ static int proxyTransformUnixFile(unixFile *pFile, const char *path) {
     pFile->pMethod = &proxyIoMethods;
   }else{
     if( pCtx->conchFile ){
-      pCtx->conchFile->pMethod->xClose((sqlite3_file *)pCtx->conchFile);
+      pCtx->conchFile->pMethod->xClose(unixFileBase(pCtx->conchFile));
       sqlite3_free(pCtx->conchFile);
     }
     sqlite3DbFree(0, pCtx->lockProxyPath);
@@ -8250,7 +8266,7 @@ static int proxyTransformUnixFile(unixFile *pFile, const char *path) {
 static int proxyFileControl(sqlite3_file *id, int op, void *pArg){
   switch( op ){
     case SQLITE_FCNTL_GET_LOCKPROXYFILE: {
-      unixFile *pFile = (unixFile*)id;
+      unixFile *pFile = unixFileOf(id);
       if( pFile->pMethod == &proxyIoMethods ){
         proxyLockingContext *pCtx = (proxyLockingContext*)pFile->lockingContext;
         proxyTakeConch(pFile);
@@ -8265,7 +8281,7 @@ static int proxyFileControl(sqlite3_file *id, int op, void *pArg){
       return SQLITE_OK;
     }
     case SQLITE_FCNTL_SET_LOCKPROXYFILE: {
-      unixFile *pFile = (unixFile*)id;
+      unixFile *pFile = unixFileOf(id);
       int rc = SQLITE_OK;
       int isProxyStyle = (pFile->pMethod == &proxyIoMethods);
       if( pArg==NULL || (const char *)pArg==0 ){
@@ -8321,13 +8337,13 @@ static int proxyFileControl(sqlite3_file *id, int op, void *pArg){
 ** is set to SQLITE_OK unless an I/O error occurs during lock checking.
 */
 static int proxyCheckReservedLock(sqlite3_file *id, int *pResOut) {
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   int rc = proxyTakeConch(pFile);
   if( rc==SQLITE_OK ){
     proxyLockingContext *pCtx = (proxyLockingContext *)pFile->lockingContext;
     if( pCtx->conchHeld>0 ){
       unixFile *proxy = pCtx->lockProxy;
-      return proxy->pMethod->xCheckReservedLock((sqlite3_file*)proxy, pResOut);
+      return proxy->pMethod->xCheckReservedLock(unixFileBase(proxy), pResOut);
     }else{ /* conchHeld < 0 is lockless */
       pResOut=0;
     }
@@ -8360,13 +8376,13 @@ static int proxyCheckReservedLock(sqlite3_file *id, int *pResOut) {
 ** routine to lower a locking level.
 */
 static int proxyLock(sqlite3_file *id, int eFileLock) {
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   int rc = proxyTakeConch(pFile);
   if( rc==SQLITE_OK ){
     proxyLockingContext *pCtx = (proxyLockingContext *)pFile->lockingContext;
     if( pCtx->conchHeld>0 ){
       unixFile *proxy = pCtx->lockProxy;
-      rc = proxy->pMethod->xLock((sqlite3_file*)proxy, eFileLock);
+      rc = proxy->pMethod->xLock(unixFileBase(proxy), eFileLock);
       pFile->eFileLock = proxy->eFileLock;
     }else{
       /* conchHeld < 0 is lockless */
@@ -8384,13 +8400,13 @@ static int proxyLock(sqlite3_file *id, int eFileLock) {
 ** the requested locking level, this routine is a no-op.
 */
 static int proxyUnlock(sqlite3_file *id, int eFileLock) {
-  unixFile *pFile = (unixFile*)id;
+  unixFile *pFile = unixFileOf(id);
   int rc = proxyTakeConch(pFile);
   if( rc==SQLITE_OK ){
     proxyLockingContext *pCtx = (proxyLockingContext *)pFile->lockingContext;
     if( pCtx->conchHeld>0 ){
       unixFile *proxy = pCtx->lockProxy;
-      rc = proxy->pMethod->xUnlock((sqlite3_file*)proxy, eFileLock);
+      rc = proxy->pMethod->xUnlock(unixFileBase(proxy), eFileLock);
       pFile->eFileLock = proxy->eFileLock;
     }else{
       /* conchHeld < 0 is lockless */
@@ -8404,16 +8420,16 @@ static int proxyUnlock(sqlite3_file *id, int eFileLock) {
 */
 static int proxyClose(sqlite3_file *id) {
   if( ALWAYS(id) ){
-    unixFile *pFile = (unixFile*)id;
+    unixFile *pFile = unixFileOf(id);
     proxyLockingContext *pCtx = (proxyLockingContext *)pFile->lockingContext;
     unixFile *lockProxy = pCtx->lockProxy;
     unixFile *conchFile = pCtx->conchFile;
     int rc = SQLITE_OK;
 
     if( lockProxy ){
-      rc = lockProxy->pMethod->xUnlock((sqlite3_file*)lockProxy, NO_LOCK);
+      rc = lockProxy->pMethod->xUnlock(unixFileBase(lockProxy), NO_LOCK);
       if( rc ) return rc;
-      rc = lockProxy->pMethod->xClose((sqlite3_file*)lockProxy);
+      rc = lockProxy->pMethod->xClose(unixFileBase(lockProxy));
       if( rc ) return rc;
       sqlite3_free(lockProxy);
       pCtx->lockProxy = 0;
@@ -8423,7 +8439,7 @@ static int proxyClose(sqlite3_file *id) {
         rc = proxyReleaseConch(pFile);
         if( rc ) return rc;
       }
-      rc = conchFile->pMethod->xClose((sqlite3_file*)conchFile);
+      rc = conchFile->pMethod->xClose(unixFileBase(conchFile));
       if( rc ) return rc;
       sqlite3_free(conchFile);
     }
