@@ -2629,6 +2629,7 @@ struct Table {
 #define TF_Eponymous      0x00008000 /* An eponymous virtual table */
 #define TF_Strict         0x00010000 /* STRICT mode */
 #define TF_Imposter       0x00020000 /* An imposter table */
+#define TF_ColsBusy       0x00040000 /* Column names of this view being computed */
 
 /*
 ** Allowed values for Table.eTabType

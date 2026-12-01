@@ -6412,7 +6412,6 @@ static int selectExpander(Walker *pWalker, Select *p){
       }
 #if !defined(SQLITE_OMIT_VIEW) || !defined(SQLITE_OMIT_VIRTUALTABLE)
       if( !IsOrdinaryTable(pTab) ){
-        i16 nCol;
         u8 eCodeOrig = pWalker->eCode;
         if( sqlite3ViewGetColumnNames(pParse, pTab) ) return WRC_Abort;
         assert( pFrom->fg.isSubquery==0 );
@@ -6436,8 +6435,7 @@ static int selectExpander(Walker *pWalker, Select *p){
         }
         assert( SQLITE_VTABRISK_Normal==1 && SQLITE_VTABRISK_High==2 );
 #endif
-        nCol = pTab->nCol;
-        pTab->nCol = -1;
+        pTab->tabFlags |= TF_ColsBusy;
         pWalker->eCode = 1;  /* Turn on Select.selId renumbering */
         if( pFrom->fg.isSubquery ){
           bft hasCompound = pParse->hasCompound;
@@ -6446,7 +6444,7 @@ static int selectExpander(Walker *pWalker, Select *p){
           pParse->hasCompound = hasCompound;
         }
         pWalker->eCode = eCodeOrig;
-        pTab->nCol = nCol;
+        pTab->tabFlags &= ~TF_ColsBusy;
       }
 #endif
     }

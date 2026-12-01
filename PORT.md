@@ -27,7 +27,10 @@ After each step, with the system clang:
   alter2 altertab pragma json101 json102 date date2 btree01 delete update
   upsert1 window1 window2 with1 fkey1 fkey2 analyze vtab1 attach collate1
   printf autoinc index rowid types like sort subquery view e_select
-  tkt-3998683a16 corrupt (about 40,000 test cases, 5 seconds). Each test's
+  tkt-3998683a16 corrupt, and (from the second session) alter2 alter3 alter4
+  altercol altercons altercons2 alterdropcol alterdropcol2 alterlegacy
+  altertab2 altertab3 altertrig view2 view3 alterfault altermalloc (about
+  50,000 test cases, 15 seconds). Each test's
   error count must match the count before the change. On the base commit
   func.test has 9 errors and json101.test 2, with the Tcl 8.5 that macOS ships;
   they are the same before and after every step.
@@ -181,3 +184,4 @@ from the application, and the two `va_arg` macros, used 112 times).
 | 2026-12-01 | 4,878 | 92 locals whose address is passed to a function that stores one object through it (`&pPage`, `&zErr`, ...) declared `__single` |
 | 2026-12-01 | 4,833 | the public allocators (`sqlite3_malloc`, `sqlite3_malloc64`, `sqlite3_realloc`, `sqlite3_realloc64`) carry `alloc_size` too |
 | 2026-12-01 | 4,819 | 16 read-only static tables declared `const` (type names, mode tables, `aOp` maps), so no thread can change them |
+| 2026-12-01 | 4,819 | a view whose column names are being computed is marked with `TF_ColsBusy`, not `nCol = -1` (build.c `viewGetColumnNames()`, select.c `selectExpander()`); no count change, it unblocks counting `aCol` |

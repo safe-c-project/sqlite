@@ -3242,15 +3242,10 @@ static SQLITE_NOINLINE int viewGetColumnNames(Parse *pParse, Table *pTable){
 #endif
 
 #ifndef SQLITE_OMIT_VIEW
-  /* A positive nCol means the columns names for this view are
-  ** already known.  This routine is not called unless either the
-  ** table is virtual or nCol is zero.
-  */
-  assert( pTable->nCol<=0 );
-
-  /* A negative nCol is a special marker meaning that we are currently
-  ** trying to compute the column names.  If we enter this routine with
-  ** a negative nCol, it means two or more views form a loop, like this:
+  /* TF_ColsBusy means that we are currently trying to compute the column
+  ** names (it used to be a negative nCol, which Safe C does not allow as
+  ** the count of aCol).  If we enter this routine with TF_ColsBusy set,
+  ** it means two or more views form a loop, like this:
   **
   **     CREATE VIEW one AS SELECT * FROM two;
   **     CREATE VIEW two AS SELECT * FROM one;
@@ -3263,11 +3258,16 @@ static SQLITE_NOINLINE int viewGetColumnNames(Parse *pParse, Table *pTable){
   **     CREATE TEMP VIEW ex1 AS SELECT a FROM ex1;
   **     SELECT * FROM temp.ex1;
   */
-  if( pTable->nCol<0 ){
+  if( pTable->tabFlags & TF_ColsBusy ){
     sqlite3ErrorMsg(pParse, "view %s is circularly defined", pTable->zName);
     return 1;
   }
-  assert( pTable->nCol>=0 );
+
+  /* A positive nCol means the columns names for this view are
+  ** already known.  This routine is not called unless either the
+  ** table is virtual or nCol is zero.
+  */
+  assert( pTable->nCol==0 );
 
   /* If we get this far, it means we need to compute the table names.
   ** Note that the call to sqlite3ResultSetOfSelect() will expand any
@@ -3284,7 +3284,7 @@ static SQLITE_NOINLINE int viewGetColumnNames(Parse *pParse, Table *pTable){
     int nSelect = pParse->nSelect;
     pParse->eParseMode = PARSE_MODE_NORMAL;
     sqlite3SrcListAssignCursors(pParse, pSel->pSrc);
-    pTable->nCol = -1;
+    pTable->tabFlags |= TF_ColsBusy;
     DisableLookaside;
 #ifndef SQLITE_OMIT_AUTHORIZATION
     xAuth = db->xAuth;
@@ -3326,6 +3326,7 @@ static SQLITE_NOINLINE int viewGetColumnNames(Parse *pParse, Table *pTable){
       pSelTab->aCol = 0;
       assert( sqlite3SchemaMutexHeld(db, 0, pTable->pSchema) );
     }
+    pTable->tabFlags &= ~TF_ColsBusy;
     pTable->nNVCol = pTable->nCol;
     sqlite3DeleteTable(db, pSelTab);
     sqlite3SelectDelete(db, pSel);
@@ -3343,7 +3344,11 @@ static SQLITE_NOINLINE int viewGetColumnNames(Parse *pParse, Table *pTable){
 }
 int sqlite3ViewGetColumnNames(Parse *pParse, Table *pTable){
   assert( pTable!=0 );
-  if( !IsVirtual(pTable) && pTable->nCol>0 ) return 0;
+  if( !IsVirtual(pTable) && pTable->nCol>0
+   && (pTable->tabFlags & TF_ColsBusy)==0
+  ){
+    return 0;
+  }
   return viewGetColumnNames(pParse, pTable);
 }
 #endif /* !defined(SQLITE_OMIT_VIEW) || !defined(SQLITE_OMIT_VIRTUALTABLE) */
