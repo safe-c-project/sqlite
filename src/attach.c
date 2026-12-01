@@ -192,8 +192,8 @@ static void attachFunc(
       aNew = sqlite3DbRealloc(db, db->aDb, sizeof(db->aDb[0])*(1+(i64)db->nDb));
       if( aNew==0 ) return;
     }
-    db->aDb = aNew;
-    pNew = &db->aDb[db->nDb];
+    _Set(db->aDb, db->nDb, aNew, db->nDb);
+    pNew = &aNew[db->nDb];
     memset(pNew, 0, sizeof(*pNew));
   
     /* Open the database file. If the btree is successfully opened, use
@@ -217,7 +217,7 @@ static void attachFunc(
     assert( pVfs );
     flags |= SQLITE_OPEN_MAIN_DB;
     rc = sqlite3BtreeOpen(pVfs, zPath, db, &pNew->pBt, 0, flags);
-    db->nDb++;
+    _Set(db->aDb, db->nDb, aNew, db->nDb+1);
     pNew->zDbSName = sqlite3DbStrDup(db, zName);
   }
   db->noSharedCache = 0;
@@ -283,7 +283,7 @@ static void attachFunc(
         db->aDb[iDb].pSchema = 0;
       }
       sqlite3ResetAllSchemasOfConnection(db);
-      db->nDb = iDb;
+      _Set(db->aDb, db->nDb, db->aDb, iDb);
       if( rc==SQLITE_NOMEM || rc==SQLITE_IOERR_NOMEM ){
         sqlite3OomFault(db);
         sqlite3DbFree(db, zErrDyn);

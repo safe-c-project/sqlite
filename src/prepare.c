@@ -573,7 +573,7 @@ static void schemaIsValid(Parse *pParse){
 ** If the same database is attached more than once, the first
 ** attached database is returned.
 */
-int sqlite3SchemaToIndex(sqlite3 *db, Schema *pSchema){
+int sqlite3SchemaToIndex(const sqlite3 *db, Schema *pSchema){
   int i = -32768;
 
   /* If pSchema is NULL, then return -32768. This happens when code in 

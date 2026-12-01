@@ -621,11 +621,11 @@ void sqlite3CollapseDatabaseArray(sqlite3 *db){
     }
     j++;
   }
-  db->nDb = j;
+  _Set(db->aDb, db->nDb, db->aDb, j);
   if( db->nDb<=2 && db->aDb!=db->aDbStatic ){
     memcpy(db->aDbStatic, db->aDb, 2*sizeof(db->aDb[0]));
     sqlite3DbFree(db, db->aDb);
-    db->aDb = db->aDbStatic;
+    _Set(db->aDb, db->nDb, db->aDbStatic, db->nDb);
   }
 }
 
@@ -2782,9 +2782,10 @@ void sqlite3EndTable(
   p = pParse->pNewTable;
   if( p==0 ) return;
 
+  iDb = sqlite3SchemaToIndex(db, p->pSchema);
   if( pSelect==0
    && sqlite3ShadowTableName(db, p->zName,
-              db->aDb[sqlite3SchemaToIndex(db, p->pSchema)].zDbSName)
+                              db->aDb[iDb].zDbSName)
   ){
     p->tabFlags |= TF_Shadow;
   }

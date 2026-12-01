@@ -3474,9 +3474,8 @@ static int openDatabase(
   }
   sqlite3_mutex_enter(db->mutex);
   db->errMask = (flags & SQLITE_OPEN_EXRESCODE)!=0 ? 0xffffffff : 0xff;
-  db->nDb = 2;
   db->eOpenState = SQLITE_STATE_BUSY;
-  db->aDb = db->aDbStatic;
+  _Set(db->aDb, db->nDb, db->aDbStatic, 2);
   db->lookaside.bDisable = 1;
   db->lookaside.sz = 0;
   db->nFpDigit = 17;

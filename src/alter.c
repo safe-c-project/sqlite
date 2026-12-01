@@ -1516,13 +1516,13 @@ static int renameResolveTrigger(Parse *pParse){
   TriggerStep *pStep;
   NameContext sNC;
   int rc = SQLITE_OK;
+  int iDb;                         /* Index of the database holding the table */
 
   memset(&sNC, 0, sizeof(sNC));
   sNC.pParse = pParse;
   assert( pNew->pTabSchema );
-  pParse->pTriggerTab = sqlite3FindTable(db, pNew->table,
-      db->aDb[sqlite3SchemaToIndex(db, pNew->pTabSchema)].zDbSName
-  );
+  iDb = sqlite3SchemaToIndex(db, pNew->pTabSchema);
+  pParse->pTriggerTab = sqlite3FindTable(db, pNew->table, db->aDb[iDb].zDbSName);
   pParse->eTriggerOp = pNew->op;
   /* ALWAYS() because if the table of the trigger does not exist, the
   ** error would have been hit before this point */
@@ -2999,7 +2999,8 @@ static int alterFindCol(Parse *pParse, Table *pTab, Token *pCol, int *piCol){
 
 #ifndef SQLITE_OMIT_AUTHORIZATION
   if( rc==SQLITE_OK ){
-    const char *zDb = db->aDb[sqlite3SchemaToIndex(db, pTab->pSchema)].zDbSName;
+    int iDb = sqlite3SchemaToIndex(db, pTab->pSchema);
+    const char *zDb = db->aDb[iDb].zDbSName;
     const char *zCol = pTab->aCol[iCol].zCnName;
     if( sqlite3AuthCheck(pParse, SQLITE_ALTER_TABLE, zDb, pTab->zName, zCol) ){
       pTab = 0;

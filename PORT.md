@@ -68,6 +68,13 @@ pointers become structs. Plain builds are unchanged.
 - Not converted yet: `VdbeOp.p4`, whose members are written as `p4.p` and
   read as typed pointers.
 
+## Open problems
+
+- `Table.aCol` cannot be `__counted_by(nCol)` yet: `nCol` is set to -1 to
+  mark a view whose columns are being computed (build.c
+  `viewGetColumnNames()`, select.c `selectExpander()`), and Safe C rejects a
+  negative count. The mark needs its own flag first.
+
 ## Trusted sites (`__unsafe`, `_Trusted`)
 
 | Site | Why |
@@ -96,3 +103,4 @@ pointers become structs. Plain builds are unchanged.
 | 2026-12-01 | 5,974 | `_Noescape` on the string parameters of 22 internal functions that only read them (`sqlite3StrICmp`, `sqlite3FindTable`, `sqlite3AtoF`, ...) |
 | 2026-12-01 | 5,902 | SQL functions take `sqlite3_value **__counted_by(argc) argv`; `FuncDef.xSFunc` and `xInverse` carry it (`SqlFuncStep`) |
 | 2026-12-01 | 5,680 | allocators marked `alloc_size` under Safe C; their bodies (malloc.c, mem1.c) trusted |
+| 2026-12-01 | 5,575 | `sqlite3.aDb` counted by `nDb`; attach, detach, open and `sqlite3CollapseDatabaseArray()` set the two together (`_Set`); three `aDb[sqlite3SchemaToIndex(...)]` reads split in two statements |
