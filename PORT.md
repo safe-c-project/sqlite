@@ -134,7 +134,7 @@ the only problem (48 functions).
 ## Trusted sites (`__unsafe`, `_Trusted`)
 
 30 functions or macros are `__unsafe` (one of them also `_Trusted`), each with a
-one-line comment above it saying why: 21 in the allocator (malloc.c, mem1.c,
+one-line comment above it saying why: 22 in the allocator (malloc.c, mem1.c,
 `allocSpace()`), 4 conversions between public and internal names (vdbe.h,
 os_unix.c), and 4 in sqliteInt.h (`SQLITE_TRANSIENT`, SQL function pointers
 from the application, and the two `va_arg` macros, used 112 times).
