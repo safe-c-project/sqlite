@@ -4205,8 +4205,10 @@ static int whereLoopAddBtree(
     Index *pFirst;                  /* First of real indices on the table */
     memset(&sPk, 0, sizeof(Index));
     sPk.nKeyCol = 1;
-    sPk.nColumn = 1;
+    sPk.azColl = 0;           /* An IPK has no collations or sort orders */
+    sPk.aSortOrder = 0;
     sPk.aiColumn = &aiColumnPk;
+    sPk.nColumn = 1;
     sPk.aiRowLogEst = aiRowEstPk;
     sPk.onError = OE_Replace;
     sPk.pTable = pTab;

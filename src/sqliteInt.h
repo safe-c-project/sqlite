@@ -2922,14 +2922,14 @@ struct UnpackedRecord {
 */
 struct Index {
   char *zName;             /* Name of this index */
-  i16 *aiColumn;           /* Which columns are used by this index.  1st is 0 */
+  i16 *__counted_by(nColumn) aiColumn; /* Which columns are used by this index.  1st is 0 */
   LogEst *aiRowLogEst;     /* From ANALYZE: Est. rows selected by each column */
   Table *pTable;           /* The SQL table being indexed */
   char *zColAff;           /* String defining the affinity of each column */
   Index *pNext;            /* The next index associated with the same table */
   Schema *pSchema;         /* Schema containing this index */
-  u8 *aSortOrder;          /* for each column: True==DESC, False==ASC */
-  const char **azColl;     /* Array of collation sequence names for index */
+  u8 *__counted_by_or_null(nColumn) aSortOrder; /* for each column: True==DESC, False==ASC */
+  const char **__counted_by_or_null(nColumn) azColl; /* Array of collation sequence names for index */
   Expr *pPartIdxWhere;     /* WHERE clause for partial indices */
   ExprList *aColExpr;      /* Column expressions */
   Pgno tnum;               /* DB Page containing root of this index */
@@ -2960,6 +2960,19 @@ struct Index {
 #endif
   Bitmask colNotIdxed;     /* Unindexed columns in pTab */
 };
+
+/*
+** Change Index.nColumn, the count of azColl[], aiColumn[] and aSortOrder[],
+** to N, which must be no more than those arrays hold.  Under Safe C the
+** arrays are set again with their count, as it requires.
+*/
+#ifdef __SAFE_C__
+# define sqlite3IndexSetNColumn(P,N) \
+   ((P)->azColl=(P)->azColl, (P)->aiColumn=(P)->aiColumn, \
+    (P)->aSortOrder=(P)->aSortOrder, (P)->nColumn=(N))
+#else
+# define sqlite3IndexSetNColumn(P,N) ((P)->nColumn=(N))
+#endif
 
 /*
 ** Allowed values for Index.idxType

@@ -2288,11 +2288,41 @@ static char *createTableStmt(sqlite3 *db, Table *p){
 }
 
 /*
+** Lay out the per-column arrays of Index p in the zeroed, 8-byte aligned
+** space at zExtra: azColl[N], then aiRowLogEst[nLogEst], aiColumn[N] and
+** aSortOrder[N].  zExtra must start nAzColl bytes of room for azColl.
+** Set nColumn to N, together with the three arrays it counts.
+*/
+/* Trusted: zExtra holds that much zeroed space, aligned for each array */
+__unsafe static void indexLayoutColumns(
+  Index *p,            /* The index */
+  char *__bidi_indexable zExtra, /* The space */
+  int N,               /* Number of columns */
+  i64 nAzColl,         /* Bytes given to azColl[] */
+  int nLogEst          /* Number of entries in aiRowLogEst[] */
+){
+  const char **azColl = (const char**)zExtra;   zExtra += nAzColl;
+  p->aiRowLogEst = (LogEst*)zExtra;             zExtra += sizeof(LogEst)*nLogEst;
+  i16 *aiColumn = (i16*)zExtra;                 zExtra += sizeof(i16)*N;
+  u8 *aSortOrder = (u8*)zExtra;
+  p->azColl = __unsafe_forge_bidi_indexable(const char**, azColl,
+                                            sizeof(char*)*N);
+  p->aiColumn = __unsafe_forge_bidi_indexable(i16*, aiColumn, sizeof(i16)*N);
+  p->aSortOrder = __unsafe_forge_bidi_indexable(u8*, aSortOrder, N);
+  p->nColumn = (u16)N;
+}
+
+/*
 ** Resize an Index object to hold N columns total.  Return SQLITE_OK
 ** on success and SQLITE_NOMEM on an OOM error.
 */
 static int resizeIndexObject(Parse *pParse, Index *pIdx, int N){
   char *zExtra;
+  const char **azCollOld;   /* The arrays before the resize */
+  LogEst *aiRowLogEstOld;
+  i16 *aiColumnOld;
+  u8 *aSortOrderOld;
+  int nOld;                 /* Their former number of columns */
   u64 nByte;
   sqlite3 *db;
   if( pIdx->nColumn>=N ) return SQLITE_OK;
@@ -2304,18 +2334,17 @@ static int resizeIndexObject(Parse *pParse, Index *pIdx, int N){
   nByte = (sizeof(char*) + sizeof(LogEst) + sizeof(i16) + 1)*(u64)N;
   zExtra = sqlite3DbMallocZero(db, nByte);
   if( zExtra==0 ) return SQLITE_NOMEM_BKPT;
-  memcpy(zExtra, pIdx->azColl, sizeof(char*)*pIdx->nColumn);
-  pIdx->azColl = (const char**)zExtra;
-  zExtra += sizeof(char*)*N;
-  memcpy(zExtra, pIdx->aiRowLogEst, sizeof(LogEst)*(pIdx->nKeyCol+1));
-  pIdx->aiRowLogEst = (LogEst*)zExtra;
-  zExtra += sizeof(LogEst)*N;
-  memcpy(zExtra, pIdx->aiColumn, sizeof(i16)*pIdx->nColumn);
-  pIdx->aiColumn = (i16*)zExtra;
-  zExtra += sizeof(i16)*N;
-  memcpy(zExtra, pIdx->aSortOrder, pIdx->nColumn);
-  pIdx->aSortOrder = (u8*)zExtra;
-  pIdx->nColumn = (u16)N;  /* See tag-20250221-1 above for proof of safety */
+  azCollOld = pIdx->azColl;
+  aiRowLogEstOld = pIdx->aiRowLogEst;
+  aiColumnOld = pIdx->aiColumn;
+  aSortOrderOld = pIdx->aSortOrder;
+  nOld = pIdx->nColumn;
+  /* See tag-20250221-1 above for proof that N fits in nColumn */
+  indexLayoutColumns(pIdx, zExtra, N, sizeof(char*)*N, N);
+  memcpy(pIdx->azColl, azCollOld, sizeof(char*)*nOld);
+  memcpy(pIdx->aiRowLogEst, aiRowLogEstOld, sizeof(LogEst)*(pIdx->nKeyCol+1));
+  memcpy(pIdx->aiColumn, aiColumnOld, sizeof(i16)*nOld);
+  memcpy(pIdx->aSortOrder, aSortOrderOld, nOld);
   pIdx->isResized = 1;
   return SQLITE_OK;
 }
@@ -2542,7 +2571,7 @@ static void convertToWithoutRowidTable(Parse *pParse, Table *pTab){
     */
     for(i=j=1; i<pPk->nKeyCol; i++){
       if( isDupColumn(pPk, j, pPk, i) ){
-        pPk->nColumn--;
+        sqlite3IndexSetNColumn(pPk, pPk->nColumn-1);
       }else{
         testcase( hasColumn(pPk->aiColumn, j, pPk->aiColumn[i]) );
         pPk->azColl[j] = pPk->azColl[i];
@@ -2555,7 +2584,8 @@ static void convertToWithoutRowidTable(Parse *pParse, Table *pTab){
   assert( pPk!=0 );
   pPk->isCovering = 1;
   if( !db->init.imposterTable ) pPk->uniqNotNull = 1;
-  nPk = pPk->nColumn = pPk->nKeyCol;
+  sqlite3IndexSetNColumn(pPk, pPk->nKeyCol);
+  nPk = pPk->nColumn;
 
   /* Bypass the creation of the PRIMARY KEY btree and the sqlite_schema
   ** table entry. This is only required if currently generating VDBE
@@ -2583,7 +2613,7 @@ static void convertToWithoutRowidTable(Parse *pParse, Table *pTab){
     }
     if( n==0 ){
       /* This index is a superset of the primary key */
-      pIdx->nColumn = pIdx->nKeyCol;
+      sqlite3IndexSetNColumn(pIdx, pIdx->nKeyCol);
       continue;
     }
     if( resizeIndexObject(pParse, pIdx, pIdx->nKeyCol+n) ) return;
@@ -4028,12 +4058,8 @@ Index *sqlite3AllocateIndexObject(
   p = sqlite3DbMallocZero(db, nByte + nExtra);
   if( p ){
     char *pExtra = ((char*)p)+ROUND8(sizeof(Index));
-    p->azColl = (const char**)pExtra; pExtra += ROUND8(sizeof(char*)*nCol);
-    p->aiRowLogEst = (LogEst*)pExtra; pExtra += sizeof(LogEst)*(nCol+1);
-    p->aiColumn = (i16*)pExtra;       pExtra += sizeof(i16)*nCol;
-    p->aSortOrder = (u8*)pExtra;
     assert( nCol>0 );
-    p->nColumn = (u16)nCol;
+    indexLayoutColumns(p, pExtra, nCol, ROUND8(sizeof(char*)*nCol), nCol+1);
     p->nKeyCol = (u16)(nCol - 1);
     *ppExtra = ((char*)p) + nByte;
   }
@@ -4437,7 +4463,7 @@ void sqlite3CreateIndex(
       int x = pPk->aiColumn[j];
       assert( x>=0 );
       if( isDupColumn(pIndex, pIndex->nKeyCol, pPk, j) ){
-        pIndex->nColumn--;
+        sqlite3IndexSetNColumn(pIndex, pIndex->nColumn-1);
       }else{
         testcase( hasColumn(pIndex->aiColumn,pIndex->nKeyCol,x) );
         pIndex->aiColumn[i] = x;

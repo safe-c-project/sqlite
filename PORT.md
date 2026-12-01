@@ -47,6 +47,11 @@ After each step, with the system clang:
   runs as the base commit.
   At b41757c (the last code change) the same again: plain 90 errors out of
   996,041, layout 90 out of 996,101, the same 22 runs.
+  At 9d0c3b1 (P4 a struct under the layout) the layout quicktest reports 94
+  errors: the same 22 runs plus memsubsys1-4.5 (largest single allocation
+  under 9,000 bytes) and stmtvtab1-150 (no statement over 5,000 bytes) in
+  both configurations. Both measure memory: an opcode is about 136 bytes
+  under the layout instead of 24. Plain builds are unchanged.
 
 ## The layout of unions
 
@@ -135,10 +140,10 @@ the only problem (48 functions).
 
 ## Trusted sites (`__unsafe`, `_Trusted`)
 
-32 functions or macros are `__unsafe` (one of them also `_Trusted`), each with a
+33 functions or macros are `__unsafe` (one of them also `_Trusted`), each with a
 one-line comment above it saying why: 22 in the allocator (malloc.c, mem1.c,
 `allocSpace()`), 4 conversions between public and internal names (vdbe.h,
-os_unix.c), 2 for P4 (vdbeaux.c), and 4 in sqliteInt.h (`SQLITE_TRANSIENT`, SQL function pointers
+os_unix.c), 2 for P4 (vdbeaux.c), 1 for index arrays (build.c), and 4 in sqliteInt.h (`SQLITE_TRANSIENT`, SQL function pointers
 from the application, and the two `va_arg` macros, used 112 times).
 
 | Site | Why |
@@ -152,6 +157,7 @@ from the application, and the two `va_arg` macros, used 112 times).
 | os_unix.c `unixFileOf()`, `unixFileBase()` | a `unixFile` begins with its `sqlite3_file`; every file this VFS is handed was set up by it. They replace 61 casts |
 | `SQLITE_VA_ARG`, `SQLITE_VA_PTR` (sqliteInt.h), 112 uses in main.c, printf.c, date.c, vdbeaux.c, vtab.c, btree.c | each reads one variadic argument as the type a printf format or a documented `sqlite3_config()`, `sqlite3_db_config()`, `sqlite3_test_control()` or `sqlite3_vtab_config()` verb says the caller passed; nothing can check that. The `__unsafe` block holds only the `va_arg` |
 | vdbeaux.c `vdbeP4Set()`, `vdbeP4Get()` (Safe C layout only) | a P4 pointer handed over as `void *` is the type its `p4type` names; they store it in, and read it from, that member of the P4 struct |
+| build.c `indexLayoutColumns()` | lays out an index's per-column arrays in the zeroed space allocated after it, and gives each its bounds |
 
 ## Other changes
 
@@ -185,3 +191,4 @@ from the application, and the two `va_arg` macros, used 112 times).
 | 2026-12-01 | 4,819 | a view whose column names are being computed is marked with `TF_ColsBusy`, not `nCol = -1` (build.c `viewGetColumnNames()`, select.c `selectExpander()`); no count change, it unblocks counting `aCol` |
 | 2026-12-01 | 4,709 | `Table.aCol` counted by `nCol`; `sqlite3ColumnsFromExprList()` takes the `Table` and sets both; `sqlite3AddColumn`, ALTER ADD COLUMN, views and `sqlite3_declare_vtab` set them together |
 | 2026-12-01 | 4,620 | `VdbeOp.p4` is a struct under the layout; its generic writes and frees go by `p4type` |
+| 2026-12-01 | 4,492 | `Index.aiColumn` counted by `nColumn`, `azColl` and `aSortOrder` counted by it or null; one trusted `indexLayoutColumns()` lays the arrays out for `sqlite3AllocateIndexObject()` and `resizeIndexObject()`; `sqlite3IndexSetNColumn()` changes the count with them |
