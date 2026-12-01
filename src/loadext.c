@@ -580,7 +580,7 @@ static int sqlite3LoadExtension(
   int rc;
 
   /* Shared library endings to try if zFile cannot be loaded as written */
-  static const char *azEndings[] = {
+  static const char *const azEndings[] = {
 #if SQLITE_OS_WIN
      "dll"   
 #elif defined(__APPLE__)

@@ -81,7 +81,7 @@ static void typeofFunc(
   int NotUsed,
   sqlite3_value **__counted_by(NotUsed) argv
 ){
-  static const char *azType[] = { "integer", "real", "text", "blob", "null" };
+  static const char *const azType[] = { "integer", "real", "text", "blob", "null" };
   int i = sqlite3_value_type(argv[0]) - 1;
   UNUSED_PARAMETER(NotUsed);
   assert( i>=0 && i<ArraySize(azType) );

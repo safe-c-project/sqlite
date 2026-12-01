@@ -30,7 +30,7 @@ static void corruptSchema(
   }else if( pData->pzErrMsg[0]!=0 ){
     /* A error message has already been generated.  Do not overwrite it */
   }else if( pData->mInitFlags & (INITFLAG_AlterMask) ){
-    static const char *azAlterType[] = {
+    static const char *const azAlterType[] = {
        "rename",
        "drop column",
        "add column",

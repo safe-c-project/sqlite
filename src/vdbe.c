@@ -887,7 +887,7 @@ static SQLITE_NOINLINE void sqlite3VdbeLogAbort(
 ** Return the symbolic name for the data type of a pMem
 */
 static const char *vdbeMemTypeName(Mem *pMem){
-  static const char *azTypes[] = {
+  static const char *const azTypes[] = {
       /* SQLITE_INTEGER */ "INT",
       /* SQLITE_FLOAT   */ "REAL",
       /* SQLITE_TEXT    */ "TEXT",

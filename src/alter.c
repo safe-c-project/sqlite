@@ -541,7 +541,7 @@ void sqlite3AlterFinishAddColumn(Parse *pParse, Token *pColDef){
         zTab, zDb
       );
     }else if( pDflt && isStrict && pCol->eCType>COLTYPE_ANY ){
-      static const char *azTypeof[] = {
+      static const char *const azTypeof[] = {
         "any", "blob", "integer", "integer", "real", "text"
       };
       assert( pCol->eCType<=ArraySize(azTypeof) );

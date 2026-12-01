@@ -350,7 +350,7 @@ static void pragmaFunclistLine(
   if( showInternFuncs ) mask = 0xffffffff;
   for(; p; p=p->pNext){
     const char *zType;
-    static const char *azEnc[] = { 0, "utf8", "utf16le", "utf16be" };
+    static const char *const azEnc[] = { 0, "utf8", "utf16le", "utf16be" };
 
     assert( SQLITE_FUNC_ENCMASK==0x3 );
     assert( strcmp(azEnc[SQLITE_UTF8],"utf8")==0 );
@@ -2013,7 +2013,7 @@ void sqlite3Pragma(
           }
           if( bStrict && doTypeCheck ){
             /* (2) Datatype must be exact for non-ANY columns in STRICT tables*/
-            static unsigned char aStdTypeMask[] = {
+            static const unsigned char aStdTypeMask[] = {
                0x1f,    /* ANY */
                0x18,    /* BLOB */
                0x11,    /* INT */

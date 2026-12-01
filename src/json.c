@@ -4815,7 +4815,7 @@ static void jsonSetFunc(
 ){
   int flags = SQLITE_PTR_TO_INT(sqlite3_user_data(ctx));
   int eInsType = JSON_INSERT_TYPE(flags);
-  static const char *azInsType[] = { "insert", "set", "array_insert" };
+  static const char *const azInsType[] = { "insert", "set", "array_insert" };
   static const u8 aEditType[] = { JEDIT_INS, JEDIT_SET, JEDIT_AINS };
 
   if( argc<1 ) return;
@@ -6003,7 +6003,7 @@ void sqlite3RegisterJsonFunctions(void){
 */
 Module *sqlite3JsonVtabRegister(sqlite3 *db, const char *zName){
   unsigned int i;
-  static const char *azModule[] = {
+  static const char *const azModule[] = {
     "json_each", "json_tree", "jsonb_each", "jsonb_tree"
   };
   assert( sqlite3HashFind(&db->aModule, zName)==0 );

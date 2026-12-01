@@ -39,6 +39,9 @@ After each step, with the system clang:
   errors out of 996,041 tests, in 11 test files in each of its two
   configurations (Tcl 8.5 again). With `OPTS=-DSQLITE_SAFEC_LAYOUT` (after the
   union step) it reports the same: 90 errors, in the same 22 runs.
+  At fd062bd (the `va_arg` step) both the plain and the layout quicktest
+  again report 90 errors out of 996,041 and 996,101 tests, in the same 22
+  runs as the base commit.
 
 ## The layout of unions
 
@@ -116,3 +119,4 @@ pointers become structs. Plain builds are unchanged.
 | 2026-12-01 | 4,975 | every `va_arg` read is one trusted macro use (`SQLITE_VA_ARG`, `SQLITE_VA_PTR`) |
 | 2026-12-01 | 4,878 | 92 locals whose address is passed to a function that stores one object through it (`&pPage`, `&zErr`, ...) declared `__single` |
 | 2026-12-01 | 4,833 | the public allocators (`sqlite3_malloc`, `sqlite3_malloc64`, `sqlite3_realloc`, `sqlite3_realloc64`) carry `alloc_size` too |
+| 2026-12-01 | 4,819 | 16 read-only static tables declared `const` (type names, mode tables, `aOp` maps), so no thread can change them |
