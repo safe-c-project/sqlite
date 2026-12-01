@@ -121,10 +121,6 @@ the only problem (48 functions).
 
 ## Open problems
 
-- `Table.aCol` cannot be `__counted_by(nCol)` yet: `nCol` is set to -1 to
-  mark a view whose columns are being computed (build.c
-  `viewGetColumnNames()`, select.c `selectExpander()`), and Safe C rejects a
-  negative count. The mark needs its own flag first.
 - `VdbeOp.p4` is still a union.  It is written as `p4.p` (`sqlite3VdbeChangeP4`,
   `sqlite3VdbeAppendP4`) and freed through `p4.p` (`freeP4`), and read as
   the typed member `p4type` names.  Under the layout it needs the writes and
@@ -185,3 +181,4 @@ from the application, and the two `va_arg` macros, used 112 times).
 | 2026-12-01 | 4,833 | the public allocators (`sqlite3_malloc`, `sqlite3_malloc64`, `sqlite3_realloc`, `sqlite3_realloc64`) carry `alloc_size` too |
 | 2026-12-01 | 4,819 | 16 read-only static tables declared `const` (type names, mode tables, `aOp` maps), so no thread can change them |
 | 2026-12-01 | 4,819 | a view whose column names are being computed is marked with `TF_ColsBusy`, not `nCol = -1` (build.c `viewGetColumnNames()`, select.c `selectExpander()`); no count change, it unblocks counting `aCol` |
+| 2026-12-01 | 4,709 | `Table.aCol` counted by `nCol`; `sqlite3ColumnsFromExprList()` takes the `Table` and sets both; `sqlite3AddColumn`, ALTER ADD COLUMN, views and `sqlite3_declare_vtab` set them together |

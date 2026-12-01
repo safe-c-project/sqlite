@@ -884,13 +884,12 @@ int sqlite3_declare_vtab(sqlite3 *db, const char *zCreateTable){
     if( !pTab->aCol ){
       Table *pNew = sParse.pNewTable;
       Index *pIdx;
-      pTab->aCol = pNew->aCol;
       assert( IsOrdinaryTable(pNew) );
       sqlite3ExprListDelete(db, pNew->u.tab.pDfltList);
-      pTab->nNVCol = pTab->nCol = pNew->nCol;
+      _Set(pTab->aCol, pTab->nCol, pNew->aCol, pNew->nCol);
+      pTab->nNVCol = pTab->nCol;
       pTab->tabFlags |= pNew->tabFlags & (TF_WithoutRowid|TF_NoVisibleRowid);
-      pNew->nCol = 0;
-      pNew->aCol = 0;
+      _Set(pNew->aCol, pNew->nCol, 0, 0);
       assert( pTab->pIndex==0 );
       assert( HasRowid(pNew) || sqlite3PrimaryKeyIndex(pNew)!=0 );
       if( !HasRowid(pNew)

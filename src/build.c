@@ -1654,8 +1654,8 @@ void sqlite3AddColumn(Parse *pParse, Token sName, Token sType){
     sqlite3DbFree(db, z);
     return;
   }
-  p->aCol = aNew;
-  pCol = &p->aCol[p->nCol];
+  _Set(p->aCol, p->nCol, aNew, p->nCol);
+  pCol = &aNew[p->nCol];
   memset(pCol, 0, sizeof(p->aCol[0]));
   pCol->zCnName = z;
   pCol->hName = sqlite3StrIHash(z);
@@ -1686,7 +1686,7 @@ void sqlite3AddColumn(Parse *pParse, Token sName, Token sType){
     u8 h = pCol->hName % sizeof(p->aHx);
     p->aHx[h] = p->nCol;
   }
-  p->nCol++;
+  _Set(p->aCol, p->nCol, aNew, p->nCol+1);
   p->nNVCol++;
   assert( pParse->isCreate );
   pParse->u1.cr.constraintName.n = 0;
@@ -3297,7 +3297,7 @@ static SQLITE_NOINLINE int viewGetColumnNames(Parse *pParse, Table *pTable){
     pParse->nTab = nTab;
     pParse->nSelect = nSelect;
     if( pSelTab==0 ){
-      pTable->nCol = 0;
+      _Set(pTable->aCol, pTable->nCol, pTable->aCol, 0);
       nErr++;
     }else if( pTable->pCheck ){
       /* CREATE VIEW name(arglist) AS ...
@@ -3306,8 +3306,7 @@ static SQLITE_NOINLINE int viewGetColumnNames(Parse *pParse, Table *pTable){
       ** normally holds CHECK constraints on an ordinary table, but for
       ** a VIEW it holds the list of column names.
       */
-      sqlite3ColumnsFromExprList(pParse, pTable->pCheck,
-                                 &pTable->nCol, &pTable->aCol);
+      sqlite3ColumnsFromExprList(pParse, pTable->pCheck, pTable);
       if( pParse->nErr==0
        && pTable->nCol==pSel->pEList->nExpr
       ){
@@ -3319,11 +3318,9 @@ static SQLITE_NOINLINE int viewGetColumnNames(Parse *pParse, Table *pTable){
       ** the column names from the SELECT statement that defines the view.
       */
       assert( pTable->aCol==0 );
-      pTable->nCol = pSelTab->nCol;
-      pTable->aCol = pSelTab->aCol;
+      _Set(pTable->aCol, pTable->nCol, pSelTab->aCol, pSelTab->nCol);
       pTable->tabFlags |= (pSelTab->tabFlags & COLFLAG_NOINSERT);
-      pSelTab->nCol = 0;
-      pSelTab->aCol = 0;
+      _Set(pSelTab->aCol, pSelTab->nCol, 0, 0);
       assert( sqlite3SchemaMutexHeld(db, 0, pTable->pSchema) );
     }
     pTable->tabFlags &= ~TF_ColsBusy;

@@ -576,6 +576,7 @@ void sqlite3AlterBeginAddColumn(Parse *pParse, SrcList *pSrc){
   int iDb;
   int i;
   int nAlloc;
+  Column *aCol;                 /* Columns of the copy, until counted */
   sqlite3 *db = pParse->db;
 
   /* Look up the table being altered. */
@@ -617,11 +618,15 @@ void sqlite3AlterBeginAddColumn(Parse *pParse, SrcList *pSrc){
   if( !pNew ) goto exit_begin_add_column;
   pParse->pNewTable = pNew;
   pNew->nTabRef = 1;
-  pNew->nCol = pTab->nCol;
-  assert( pNew->nCol>0 );
-  nAlloc = (((pNew->nCol-1)/8)*8)+8;
-  assert( nAlloc>=pNew->nCol && nAlloc%8==0 && nAlloc-pNew->nCol<8 );
-  pNew->aCol = (Column*)sqlite3DbMallocZero(db, sizeof(Column)*(u32)nAlloc);
+  assert( pTab->nCol>0 );
+  nAlloc = (((pTab->nCol-1)/8)*8)+8;
+  assert( nAlloc>=pTab->nCol && nAlloc%8==0 && nAlloc-pTab->nCol<8 );
+  aCol = (Column*)sqlite3DbMallocZero(db, sizeof(Column)*(u32)nAlloc);
+  if( aCol==0 ){
+    assert( db->mallocFailed );
+    goto exit_begin_add_column;
+  }
+  _Set(pNew->aCol, pNew->nCol, aCol, pTab->nCol);
   pNew->zName = sqlite3MPrintf(db, "sqlite_altertab_%s", pTab->zName);
   if( !pNew->aCol || !pNew->zName ){
     assert( db->mallocFailed );

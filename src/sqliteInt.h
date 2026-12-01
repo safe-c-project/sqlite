@@ -2556,7 +2556,7 @@ struct VTable {
 */
 struct Table {
   char *zName;         /* Name of the table or view */
-  Column *aCol;        /* Information about each column */
+  Column *__counted_by(nCol) aCol; /* Information about each column */
   Index *pIndex;       /* List of SQL indexes on this table. */
   char *zColAff;       /* String defining the affinity of each column */
   ExprList *pCheck;    /* All CHECK constraints */
@@ -5206,7 +5206,7 @@ void sqlite3ColumnSetColl(sqlite3*,Column*,const char*zColl);
 const char *sqlite3ColumnColl(Column*);
 void sqlite3DeleteColumnNames(sqlite3*,Table*);
 void sqlite3GenerateColumnNames(Parse *pParse, Select *pSelect);
-int sqlite3ColumnsFromExprList(Parse*,ExprList*,i16*,Column**);
+int sqlite3ColumnsFromExprList(Parse*,ExprList*,Table*);
 void sqlite3SubqueryColumnTypes(Parse*,Table*,Select*,char);
 #ifdef SQLITE_OMIT_COMPOUND_SELECT
 # define sqlite3ConvertedOrderByColl(x,y,z)

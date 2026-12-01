@@ -2304,7 +2304,7 @@ void sqlite3GenerateColumnNames(
 ** and other fields of Column are zeroed.
 **
 ** Return SQLITE_OK on success.  If a memory allocation error occurs,
-** store NULL in *paCol and 0 in *pnCol and return SQLITE_NOMEM.
+** leave pResTab with no columns and return SQLITE_NOMEM.
 **
 ** The only guarantee that SQLite makes about column names is that if the
 ** column has an AS clause assigning it a name, that will be the name used.
@@ -2318,8 +2318,7 @@ void sqlite3GenerateColumnNames(
 int sqlite3ColumnsFromExprList(
   Parse *pParse,          /* Parsing context */
   ExprList *pEList,       /* Expr list from which to derive column names */
-  i16 *pnCol,             /* Write the number of columns here */
-  Column **paCol          /* Write the new column list here */
+  Table *pResTab          /* Write the new columns, and their count, here */
 ){
   sqlite3 *db = pParse->db;   /* Database connection */
   int i, j;                   /* Loop counters */
@@ -2342,8 +2341,8 @@ int sqlite3ColumnsFromExprList(
     aCol = 0;
   }
   assert( nCol==(i16)nCol );
-  *pnCol = nCol;
-  *paCol = aCol;
+  if( aCol==0 ) nCol = 0;
+  _Set(pResTab->aCol, pResTab->nCol, aCol, nCol);
 
   for(i=0, pCol=aCol; i<nCol && !pParse->nErr; i++, pCol++){
     struct ExprList_item *pX = &pEList->a[i];
@@ -2416,8 +2415,7 @@ int sqlite3ColumnsFromExprList(
       sqlite3DbFree(db, aCol[j].zCnName);
     }
     sqlite3DbFree(db, aCol);
-    *paCol = 0;
-    *pnCol = 0;
+    _Set(pResTab->aCol, pResTab->nCol, 0, 0);
     return pParse->rc;
   }
   return SQLITE_OK;
@@ -2562,7 +2560,7 @@ Table *sqlite3ResultSetOfSelect(Parse *pParse, Select *pSelect, char aff){
   pTab->nTabRef = 1;
   pTab->zName = 0;
   pTab->nRowLogEst = 200; assert( 200==sqlite3LogEst(1048576) );
-  sqlite3ColumnsFromExprList(pParse, pSelect->pEList, &pTab->nCol, &pTab->aCol);
+  sqlite3ColumnsFromExprList(pParse, pSelect->pEList, pTab);
   sqlite3SubqueryColumnTypes(pParse, pTab, pSelect, aff);
   pTab->iPKey = -1;
   if( db->mallocFailed ){
@@ -6202,7 +6200,7 @@ static int resolveFromTermToCte(
       pEList = pCte->pCols;
     }
 
-    sqlite3ColumnsFromExprList(pParse, pEList, &pTab->nCol, &pTab->aCol);
+    sqlite3ColumnsFromExprList(pParse, pEList, pTab);
     if( bMayRecursive ){
       if( pSel->selFlags & SF_Recursive ){
         pCte->zCteErr = "multiple recursive references: %s";
@@ -6264,7 +6262,7 @@ int sqlite3ExpandSubquery(Parse *pParse, SrcItem *pFrom){
     pTab->zName = sqlite3MPrintf(pParse->db, "%!S", pFrom);
   }
   while( pSel->pPrior ){ pSel = pSel->pPrior; }
-  sqlite3ColumnsFromExprList(pParse, pSel->pEList,&pTab->nCol,&pTab->aCol);
+  sqlite3ColumnsFromExprList(pParse, pSel->pEList, pTab);
   pTab->iPKey = -1;
   pTab->eTabType = TABTYP_VIEW;
   pTab->nRowLogEst = 200; assert( 200==sqlite3LogEst(1048576) );
