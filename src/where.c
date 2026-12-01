@@ -275,7 +275,9 @@ Bitmask sqlite3WhereGetMask(WhereMaskSet *pMaskSet, int iCursor){
 
 /* Allocate memory that is automatically freed when pWInfo is freed.
 */
-void *sqlite3WhereMalloc(WhereInfo *pWInfo, u64 nByte){
+/* Trusted: allocates from the WhereInfo's list of blocks, freed with it */
+__unsafe
+void *sqlite3WhereMalloc(WhereInfo *pWInfo, u64 nByte) SQLITE_ALLOC_SIZE(2){
   WhereMemBlock *pBlock;
   pBlock = sqlite3DbMallocRawNN(pWInfo->pParse->db, nByte+sizeof(*pBlock));
   if( pBlock ){
@@ -286,7 +288,9 @@ void *sqlite3WhereMalloc(WhereInfo *pWInfo, u64 nByte){
   }
   return (void*)pBlock;
 }
-void *sqlite3WhereRealloc(WhereInfo *pWInfo, void *pOld, u64 nByte){
+/* Trusted: allocates from the WhereInfo's list of blocks, freed with it */
+__unsafe
+void *sqlite3WhereRealloc(WhereInfo *pWInfo, void *pOld, u64 nByte) SQLITE_ALLOC_SIZE(3){
   void *pNew = sqlite3WhereMalloc(pWInfo, nByte);
   if( pNew && pOld ){
     WhereMemBlock *pOldBlk = (WhereMemBlock*)pOld;
@@ -5045,7 +5049,7 @@ static int whereLoopAddOr(
           tempWC.op = TK_AND;
           tempWC.nTerm = 1;
           tempWC.nBase = 1;
-          tempWC.a = pOrTerm;
+          _Set(tempWC.a, tempWC.nSlot, pOrTerm, 1);
           sSubBuild.pWC = &tempWC;
         }else{
           continue;

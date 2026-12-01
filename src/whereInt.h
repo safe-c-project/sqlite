@@ -169,7 +169,7 @@ struct WhereLoop {
   LogEst rStarDelta;    /* Cost delta due to star-schema heuristic.  Not
                         ** initialized unless pWInfo->bStarUsed */
 #endif
-  WhereTerm **aLTerm;   /* WhereTerms used */
+  WhereTerm **__counted_by(nLSlot) aLTerm; /* WhereTerms used */
   WhereLoop *pNextLoop; /* Next WhereLoop object in the WhereClause */
   WhereTerm *aLTermSpace[3];  /* Initial aLTerm[] space */
 };
@@ -360,7 +360,7 @@ struct WhereClause {
   int nTerm;               /* Number of terms */
   int nSlot;               /* Number of entries in a[] */
   int nBase;               /* Number of terms through the last non-Virtual */
-  WhereTerm *a;            /* Each a[] describes a term of the WHERE clause */
+  WhereTerm *__counted_by(nSlot) a; /* Each a[] describes a term of the WHERE clause */
 #if defined(SQLITE_SMALL_STACK)
   WhereTerm aStatic[1];    /* Initial static space for a[] */
 #else
@@ -534,8 +534,9 @@ WhereTerm *sqlite3WhereFindTerm(
   u32 op,               /* Mask of WO_xx values describing operator */
   Index *pIdx           /* Must be compatible with this index, if not NULL */
 );
-void *sqlite3WhereMalloc(WhereInfo *pWInfo, u64 nByte);
-void *sqlite3WhereRealloc(WhereInfo *pWInfo, void *pOld, u64 nByte);
+void *sqlite3WhereMalloc(WhereInfo *pWInfo, u64 nByte) SQLITE_ALLOC_SIZE(2);
+void *sqlite3WhereRealloc(WhereInfo *pWInfo, void *pOld, u64 nByte)
+  SQLITE_ALLOC_SIZE(3);
 
 /* wherecode.c: */
 #ifndef SQLITE_OMIT_EXPLAIN

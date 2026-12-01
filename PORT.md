@@ -140,8 +140,8 @@ the only problem (48 functions).
 
 ## Trusted sites (`__unsafe`, `_Trusted`)
 
-33 functions or macros are `__unsafe` (one of them also `_Trusted`), each with a
-one-line comment above it saying why: 22 in the allocator (malloc.c, mem1.c,
+35 functions or macros are `__unsafe` (one of them also `_Trusted`), each with a
+one-line comment above it saying why: 24 in allocators (malloc.c, mem1.c, where.c,
 `allocSpace()`), 4 conversions between public and internal names (vdbe.h,
 os_unix.c), 2 for P4 (vdbeaux.c), 1 for index arrays (build.c), and 4 in sqliteInt.h (`SQLITE_TRANSIENT`, SQL function pointers
 from the application, and the two `va_arg` macros, used 112 times).
@@ -158,6 +158,7 @@ from the application, and the two `va_arg` macros, used 112 times).
 | `SQLITE_VA_ARG`, `SQLITE_VA_PTR` (sqliteInt.h), 112 uses in main.c, printf.c, date.c, vdbeaux.c, vtab.c, btree.c | each reads one variadic argument as the type a printf format or a documented `sqlite3_config()`, `sqlite3_db_config()`, `sqlite3_test_control()` or `sqlite3_vtab_config()` verb says the caller passed; nothing can check that. The `__unsafe` block holds only the `va_arg` |
 | vdbeaux.c `vdbeP4Set()`, `vdbeP4Get()` (Safe C layout only) | a P4 pointer handed over as `void *` is the type its `p4type` names; they store it in, and read it from, that member of the P4 struct |
 | build.c `indexLayoutColumns()` | lays out an index's per-column arrays in the zeroed space allocated after it, and gives each its bounds |
+| where.c `sqlite3WhereMalloc()`, `sqlite3WhereRealloc()` | allocate from the list of blocks a WhereInfo frees when it ends; marked `alloc_size` |
 
 ## Other changes
 
@@ -192,3 +193,4 @@ from the application, and the two `va_arg` macros, used 112 times).
 | 2026-12-01 | 4,709 | `Table.aCol` counted by `nCol`; `sqlite3ColumnsFromExprList()` takes the `Table` and sets both; `sqlite3AddColumn`, ALTER ADD COLUMN, views and `sqlite3_declare_vtab` set them together |
 | 2026-12-01 | 4,620 | `VdbeOp.p4` is a struct under the layout; its generic writes and frees go by `p4type` |
 | 2026-12-01 | 4,492 | `Index.aiColumn` counted by `nColumn`, `azColl` and `aSortOrder` counted by it or null; one trusted `indexLayoutColumns()` lays the arrays out for `sqlite3AllocateIndexObject()` and `resizeIndexObject()`; `sqlite3IndexSetNColumn()` changes the count with them |
+| 2026-12-01 | 4,401 | `WhereClause.a` counted by `nSlot`, `WhereLoop.aLTerm` by `nLSlot`; `sqlite3WhereMalloc()` and `sqlite3WhereRealloc()` carry `alloc_size` (trusted, like the other allocators) |

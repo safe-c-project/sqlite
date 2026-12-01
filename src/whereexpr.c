@@ -62,18 +62,17 @@ static int whereClauseInsert(WhereClause *pWC, Expr *p, u16 wtFlags){
   int idx;
   testcase( wtFlags & TERM_VIRTUAL );
   if( pWC->nTerm>=pWC->nSlot ){
-    WhereTerm *pOld = pWC->a;
+    WhereTerm *aNew;
     sqlite3 *db = pWC->pWInfo->pParse->db;
-    pWC->a = sqlite3WhereMalloc(pWC->pWInfo, sizeof(pWC->a[0])*pWC->nSlot*2 );
-    if( pWC->a==0 ){
+    aNew = sqlite3WhereMalloc(pWC->pWInfo, sizeof(pWC->a[0])*pWC->nSlot*2 );
+    if( aNew==0 ){
       if( wtFlags & TERM_DYNAMIC ){
         sqlite3ExprDelete(db, p);
       }
-      pWC->a = pOld;
       return 0;
     }
-    memcpy(pWC->a, pOld, sizeof(pWC->a[0])*pWC->nTerm);
-    pWC->nSlot = pWC->nSlot*2;
+    memcpy(aNew, pWC->a, sizeof(pWC->a[0])*pWC->nTerm);
+    _Set(pWC->a, pWC->nSlot, aNew, pWC->nSlot*2);
   }
   pTerm = &pWC->a[idx = pWC->nTerm++];
   if( (wtFlags & TERM_VIRTUAL)==0 ) pWC->nBase = pWC->nTerm;
