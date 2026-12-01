@@ -68,7 +68,7 @@ struct HashElem {
 */
 void sqlite3HashInit(Hash*);
 void *sqlite3HashInsert(Hash*, const char *pKey, void *pData);
-void *sqlite3HashFind(const Hash*, const char *pKey);
+void *sqlite3HashFind(const Hash*, const char *pKey _Noescape);
 void sqlite3HashClear(Hash*);
 
 /*

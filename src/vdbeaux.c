@@ -387,7 +387,7 @@ int sqlite3VdbeGoto(Vdbe *p, int iDest){
 /* Generate code to cause the string zStr to be loaded into
 ** register iDest
 */
-int sqlite3VdbeLoadString(Vdbe *p, int iDest, const char *zStr){
+int sqlite3VdbeLoadString(Vdbe *p, int iDest, const char *zStr _Noescape){
   return sqlite3VdbeAddOp4(p, OP_String8, 0, iDest, 0, zStr, 0);
 }
 

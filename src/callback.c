@@ -159,7 +159,7 @@ static CollSeq *findCollSeqEntry(
 CollSeq *sqlite3FindCollSeq(
   sqlite3 *db,          /* Database connection to search */
   u8 enc,               /* Desired text encoding */
-  const char *zName,    /* Name of the collating sequence.  Might be NULL */
+  const char *zName _Noescape,    /* Name of the collating sequence.  Might be NULL */
   int create            /* True to create CollSeq if doesn't already exist */
 ){
   CollSeq *pColl;
@@ -205,7 +205,7 @@ void sqlite3SetTextEncoding(sqlite3 *db, u8 enc){
 CollSeq *sqlite3GetCollSeq(
   Parse *pParse,        /* Parsing context */
   u8 enc,               /* The desired encoding for the collating sequence */
-  CollSeq *pColl,       /* Collating sequence with native encoding, or NULL */
+  CollSeq *pColl,       /* Collating sequence with native encoding _Noescape, or NULL */
   const char *zName     /* Collating sequence name */
 ){
   CollSeq *p;
@@ -253,7 +253,7 @@ CollSeq *sqlite3GetCollSeq(
 **
 ** See also: sqlite3FindCollSeq(), sqlite3GetCollSeq()
 */
-CollSeq *sqlite3LocateCollSeq(Parse *pParse, const char *zName){
+CollSeq *sqlite3LocateCollSeq(Parse *pParse, const char *zName _Noescape){
   sqlite3 *db = pParse->db;
   u8 enc = ENC(db);
   u8 initbusy = db->init.busy;
@@ -402,7 +402,7 @@ void sqlite3InsertBuiltinFuncs(
 */
 FuncDef *sqlite3FindFunction(
   sqlite3 *db,       /* An open database */
-  const char *zName, /* Name of the function.  zero-terminated */
+  const char *zName _Noescape, /* Name of the function.  zero-terminated */
   int nArg,          /* Number of arguments.  -1 means any number */
   u8 enc,            /* Preferred text encoding */
   u8 createFlag      /* Create new entry if true and does not otherwise exist */

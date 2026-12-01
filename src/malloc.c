@@ -758,7 +758,7 @@ void *sqlite3DbReallocOrFree(sqlite3 *db, void *p, u64 n){
 ** called via macros that record the current file and line number in the
 ** ThreadData structure.
 */
-char *sqlite3DbStrDup(sqlite3 *db, const char *z){
+char *sqlite3DbStrDup(sqlite3 *db, const char *z _Noescape){
   char *zNew;
   size_t n;
   if( z==0 ){

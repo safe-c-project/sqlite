@@ -96,7 +96,7 @@ int sqlite3IsOverflow(double x){
 ** than the actual length of the string.  For very long strings (greater
 ** than 1GiB) the value returned might be less than the true string length.
 */
-int sqlite3Strlen30(const char *z){
+int sqlite3Strlen30(const char *z _Noescape){
   if( z==0 ) return 0;
   return 0x3fffffff & (int)strlen(z);
 }
@@ -420,7 +420,7 @@ int sqlite3_stricmp(const char *zLeft, const char *zRight){
   }
   return sqlite3StrICmp(zLeft, zRight);
 }
-int sqlite3StrICmp(const char *zLeft, const char *zRight){
+int sqlite3StrICmp(const char *zLeft _Noescape, const char *zRight _Noescape){
   unsigned char *a, *b;
   int c, x;
   a = (unsigned char *)zLeft;
@@ -877,7 +877,7 @@ static double sqlite3Fp10Convert2(u64 d, i64 p){
 ** by the 23rd significant digit, which this routine ignores. It is not
 ** possible to do better without some kind of BigNum.
 */
-int sqlite3AtoF(const char *zIn, double *pResult){
+int sqlite3AtoF(const char *zIn _Noescape, double *pResult){
 #ifndef SQLITE_OMIT_FLOATING_POINT
   const unsigned char *z = (const unsigned char*)zIn;
   int neg = 0;       /* True for a negative value */
@@ -1177,7 +1177,7 @@ static int compare2pow63(const char *zNum, int incr){
 ** The string is not necessarily zero-terminated.  The encoding is
 ** given by enc.
 */
-int sqlite3Atoi64(const char *zNum, i64 *pNum, int length, u8 enc){
+int sqlite3Atoi64(const char *zNum _Noescape, i64 *pNum, int length, u8 enc){
   int incr;
   u64 u = 0;
   int neg = 0; /* assume positive */
@@ -1280,7 +1280,7 @@ int sqlite3Atoi64(const char *zNum, i64 *pNum, int length, u8 enc){
 **     2    Integer too large for a 64-bit signed integer or is malformed
 **     3    Special case of 9223372036854775808
 */
-int sqlite3DecOrHexToI64(const char *z, i64 *pOut){
+int sqlite3DecOrHexToI64(const char *z _Noescape, i64 *pOut){
 #ifndef SQLITE_OMIT_HEX_INTEGER
   if( z[0]=='0'
    && (z[1]=='x' || z[1]=='X')
@@ -1314,7 +1314,7 @@ int sqlite3DecOrHexToI64(const char *z, i64 *pOut){
 ** This is different from sqlite3Atoi64() which requires the
 ** input number to be zero-terminated.
 */
-int sqlite3GetInt32(const char *zNum, int *pValue){
+int sqlite3GetInt32(const char *zNum _Noescape, int *pValue){
   sqlite_int64 v = 0;
   int i, c;
   int neg = 0;
@@ -1373,7 +1373,7 @@ int sqlite3GetInt32(const char *zNum, int *pValue){
 ** Return a 32-bit integer value extracted from a string.  If the
 ** string is not an integer, just return 0.
 */
-int sqlite3Atoi(const char *z){
+int sqlite3Atoi(const char *z _Noescape){
   int x = 0;
   sqlite3GetInt32(z, &x);
   return x;

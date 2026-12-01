@@ -659,6 +659,13 @@
 #define likely(X)    (X)
 #define unlikely(X)  (X)
 
+/*
+** Safe C annotations (_Nullable, __counted_by, _Noescape, ...).  With the
+** Safe C compiler (-fsafe-c) they are checked; with any other compiler they
+** expand to nothing.
+*/
+#include "safec.h"
+
 #include "hash.h"
 #include "parse.h"
 #include <stdio.h>
@@ -667,13 +674,6 @@
 #include <assert.h>
 #include <stddef.h>
 #include <ctype.h>
-
-/*
-** Safe C annotations (_Nullable, __counted_by, _Noescape, ...).  With the
-** Safe C compiler (-fsafe-c) they are checked; with any other compiler they
-** expand to nothing.
-*/
-#include "safec.h"
 
 #ifdef __SAFE_C__
 /*
@@ -4885,8 +4885,8 @@ int sqlite3IsIdChar(u8);
 /*
 ** Internal function prototypes
 */
-int sqlite3StrICmp(const char*,const char*);
-int sqlite3Strlen30(const char*);
+int sqlite3StrICmp(const char* _Noescape,const char* _Noescape);
+int sqlite3Strlen30(const char* _Noescape);
 #define sqlite3Strlen30NN(C) (strlen(C)&0x3fffffff)
 char *sqlite3ColumnType(Column*,char*);
 #define sqlite3StrNICmp sqlite3_strnicmp
@@ -4898,7 +4898,7 @@ void *sqlite3MallocZero(u64);
 void *sqlite3DbMallocZero(sqlite3*, u64);
 void *sqlite3DbMallocRaw(sqlite3*, u64);
 void *sqlite3DbMallocRawNN(sqlite3*, u64);
-char *sqlite3DbStrDup(sqlite3*,const char*);
+char *sqlite3DbStrDup(sqlite3*,const char* _Noescape);
 char *sqlite3DbStrNDup(sqlite3*,const char*, u64);
 char *sqlite3DbSpanDup(sqlite3*,const char*,const char*);
 void *sqlite3Realloc(void*, u64);
@@ -5256,7 +5256,7 @@ void sqlite3Insert(Parse*, SrcList*, Select*, IdList*, int, Upsert*);
 #endif
 void *sqlite3ArrayAllocate(sqlite3*,void*,int,int*,int*);
 IdList *sqlite3IdListAppend(Parse*, IdList*, Token*);
-int sqlite3IdListIndex(IdList*,const char*);
+int sqlite3IdListIndex(IdList*,const char* _Noescape);
 SrcList *sqlite3SrcListEnlarge(Parse*, SrcList*, int, int);
 SrcList *sqlite3SrcListAppendList(Parse *pParse, SrcList *p1, SrcList *p2);
 SrcList *sqlite3SrcListAppend(Parse*, SrcList*, Token*, Token*);
@@ -5334,13 +5334,13 @@ int sqlite3ExprCodeExprList(Parse*, ExprList*, int, int, u8);
 void sqlite3ExprIfTrue(Parse*, Expr*, int, int);
 void sqlite3ExprIfFalse(Parse*, Expr*, int, int);
 void sqlite3ExprIfFalseDup(Parse*, Expr*, int, int);
-Table *sqlite3FindTable(sqlite3*,const char*, const char*);
+Table *sqlite3FindTable(sqlite3*,const char* _Noescape, const char* _Noescape);
 #define LOCATE_VIEW    0x01
 #define LOCATE_NOERR   0x02
-Table *sqlite3LocateTable(Parse*,u32 flags,const char*, const char*);
+Table *sqlite3LocateTable(Parse*,u32 flags,const char* _Noescape, const char* _Noescape);
 const char *sqlite3PreferredTableName(const char*);
 Table *sqlite3LocateTableItem(Parse*,u32 flags,SrcItem *);
-Index *sqlite3FindIndex(sqlite3*,const char*, const char*);
+Index *sqlite3FindIndex(sqlite3*,const char* _Noescape, const char* _Noescape);
 void sqlite3UnlinkAndDeleteTable(sqlite3*,int,const char*);
 void sqlite3UnlinkAndDeleteIndex(sqlite3*,int,const char*);
 void sqlite3Vacuum(Parse*,Token*,Expr*);
@@ -5383,7 +5383,7 @@ int sqlite3ExprIsInteger(const Expr*, int*, Parse*, int);
 int sqlite3ExprCanBeNull(const Expr*);
 int sqlite3ExprNeedsNoAffinityChange(const Expr*, char);
 int sqlite3ExprIsLikeOperator(const Expr*);
-int sqlite3IsRowid(const char*);
+int sqlite3IsRowid(const char* _Noescape);
 const char *sqlite3RowidAlias(Table *pTab);
 void sqlite3GenerateRowDelete(
     Parse*,Table*,Trigger*,int,int,int,i16,u8,u8,u8,int);
@@ -5413,7 +5413,7 @@ IdList *sqlite3IdListDup(sqlite3*,const IdList*);
 Select *sqlite3SelectDup(sqlite3*,const Select*,int);
 FuncDef *sqlite3FunctionSearch(int,const char*);
 void sqlite3InsertBuiltinFuncs(FuncDef*,int);
-FuncDef *sqlite3FindFunction(sqlite3*,const char*,int,u8,u8);
+FuncDef *sqlite3FindFunction(sqlite3*,const char* _Noescape,int,u8,u8);
 void sqlite3QuoteValue(StrAccum*,sqlite3_value*,int);
 int sqlite3AppendOneUtf8Character(char*, u32);
 void sqlite3RegisterBuiltinFunctions(void);
@@ -5477,7 +5477,7 @@ void sqlite3MaterializeView(Parse*, Table*, Expr*, ExprList*,Expr*,int);
 #endif
 
 int sqlite3JoinType(Parse*, Token*, Token*, Token*);
-int sqlite3ColumnIndex(Table *pTab, const char *zCol);
+int sqlite3ColumnIndex(Table *pTab, const char *zCol _Noescape);
 void sqlite3SrcItemColumnUsed(SrcItem*,int);
 void sqlite3SetJoinExpr(Expr*,int,u32);
 void sqlite3CreateForeignKey(Parse*, ExprList*, Token*, ExprList*, int);
@@ -5506,10 +5506,10 @@ int sqlite3FixTriggerStep(DbFixer*, TriggerStep*);
 int sqlite3RealSameAsInt(double,sqlite3_int64);
 i64 sqlite3RealToI64(double);
 int sqlite3Int64ToText(i64,char*);
-int sqlite3AtoF(const char *z, double*);
-int sqlite3GetInt32(const char *, int*);
+int sqlite3AtoF(const char *z _Noescape, double*);
+int sqlite3GetInt32(const char * _Noescape, int*);
 int sqlite3GetUInt32(const char*, u32*);
-int sqlite3Atoi(const char*);
+int sqlite3Atoi(const char* _Noescape);
 #ifndef SQLITE_OMIT_UTF16
 int sqlite3Utf16ByteLen(const void *pData, int nByte, int nChar);
 #endif
@@ -5556,8 +5556,8 @@ int sqlite3IndexAffinityOk(const Expr *pExpr, char idx_affinity);
 char sqlite3TableColumnAffinity(const Table*,int);
 char sqlite3ExprAffinity(const Expr *pExpr);
 int sqlite3ExprDataType(const Expr *pExpr);
-int sqlite3Atoi64(const char*, i64*, int, u8);
-int sqlite3DecOrHexToI64(const char*, i64*);
+int sqlite3Atoi64(const char* _Noescape, i64*, int, u8);
+int sqlite3DecOrHexToI64(const char* _Noescape, i64*);
 void sqlite3ErrorWithMsg(sqlite3*, int, const char*,...);
 void sqlite3Error(sqlite3*,int);
 void sqlite3ErrorClear(sqlite3*);
@@ -5581,7 +5581,7 @@ int sqlite3IsMemdb(const sqlite3_vfs*);
 
 const char *sqlite3ErrStr(int);
 int sqlite3ReadSchema(Parse *pParse);
-CollSeq *sqlite3FindCollSeq(sqlite3*,u8 enc, const char*,int);
+CollSeq *sqlite3FindCollSeq(sqlite3*,u8 enc, const char* _Noescape,int);
 int sqlite3BinaryCompare(void*,int,const void*,int,const void*);
 #if SQLITE_USES_INLINE
 static SQLITE_INLINE int sqlite3IsBinary(const CollSeq *p){
@@ -5592,7 +5592,7 @@ static SQLITE_INLINE int sqlite3IsBinary(const CollSeq *p){
 #else
 int sqlite3IsBinary(const CollSeq*);
 #endif
-CollSeq *sqlite3LocateCollSeq(Parse *pParse, const char*zName);
+CollSeq *sqlite3LocateCollSeq(Parse *pParse, const char*zName _Noescape);
 void sqlite3SetTextEncoding(sqlite3 *db, u8);
 CollSeq *sqlite3ExprCollSeq(Parse *pParse, const Expr *pExpr);
 CollSeq *sqlite3ExprNNCollSeq(Parse *pParse, const Expr *pExpr);
@@ -5700,12 +5700,12 @@ const void *sqlite3RenameTokenMap(Parse*, const void*, const Token*);
 void sqlite3RenameTokenRemap(Parse*, const void *pTo, const void *pFrom);
 void sqlite3RenameExprUnmap(Parse*, Expr*);
 void sqlite3RenameExprlistUnmap(Parse*, ExprList*);
-CollSeq *sqlite3GetCollSeq(Parse*, u8, CollSeq *, const char*);
-char sqlite3AffinityType(const char*, Column*);
+CollSeq *sqlite3GetCollSeq(Parse*, u8, CollSeq *, const char* _Noescape);
+char sqlite3AffinityType(const char* _Noescape, Column*);
 void sqlite3Analyze(Parse*, Token*, Token*);
 int sqlite3InvokeBusyHandler(BusyHandler*);
 int sqlite3FindDb(sqlite3*, Token*);
-int sqlite3FindDbName(sqlite3 *, const char *);
+int sqlite3FindDbName(sqlite3 *, const char * _Noescape);
 int sqlite3AnalysisLoad(sqlite3*,int iDB);
 void sqlite3DeleteIndexSamples(sqlite3*,Index*);
 void sqlite3DefaultRowEst(Index*);

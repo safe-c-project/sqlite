@@ -90,3 +90,4 @@ pointers become structs. Plain builds are unchanged.
 | 2026-12-01 | 7,562 | the parser's minor type is a struct under `SQLITE_SAFEC_LAYOUT` |
 | 2026-12-01 | 6,596 | unions that hold pointers are structs under `SQLITE_SAFEC_LAYOUT` (all but `VdbeOp.p4`) |
 | 2026-12-01 | 6,247 | parser: `yylhsminor` declared outside the switch under the layout |
+| 2026-12-01 | 5,974 | `_Noescape` on the string parameters of 22 internal functions that only read them (`sqlite3StrICmp`, `sqlite3FindTable`, `sqlite3AtoF`, ...) |

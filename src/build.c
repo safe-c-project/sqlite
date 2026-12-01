@@ -345,7 +345,7 @@ void sqlite3NestedParse(Parse *pParse, const char *zFormat, ...){
 **
 ** See also sqlite3LocateTable().
 */
-Table *sqlite3FindTable(sqlite3 *db, const char *zName, const char *zDatabase){
+Table *sqlite3FindTable(sqlite3 *db, const char *zName _Noescape, const char *zDatabase _Noescape){
   Table *p = 0;
   int i;
 
@@ -419,8 +419,8 @@ Table *sqlite3FindTable(sqlite3 *db, const char *zName, const char *zDatabase){
 Table *sqlite3LocateTable(
   Parse *pParse,         /* context in which to report errors */
   u32 flags,             /* LOCATE_VIEW or LOCATE_NOERR */
-  const char *zName,     /* Name of the table we are looking for */
-  const char *zDbase     /* Name of the database.  Might be NULL */
+  const char *zName _Noescape,     /* Name of the table we are looking for */
+  const char *zDbase     /* Name of the database.  Might be NULL */ _Noescape
 ){
   Table *p;
   sqlite3 *db = pParse->db;
@@ -534,7 +534,7 @@ const char *sqlite3PreferredTableName(const char *zName){
 ** TEMP first, then MAIN, then any auxiliary databases added
 ** using the ATTACH command.
 */
-Index *sqlite3FindIndex(sqlite3 *db, const char *zName, const char *zDb){
+Index *sqlite3FindIndex(sqlite3 *db, const char *zName _Noescape, const char *zDb _Noescape){
   Index *p = 0;
   int i;
   /* All mutexes are required for schema access.  Make sure we hold them. */
@@ -1015,7 +1015,7 @@ void sqlite3OpenSchemaTable(Parse *p, int iDb){
 ** function returns the index of the named database in db->aDb[], or
 ** -1 if the named db cannot be found.
 */
-int sqlite3FindDbName(sqlite3 *db, const char *zName){
+int sqlite3FindDbName(sqlite3 *db, const char *zName _Noescape){
   int i = -1;         /* Database number */
   if( zName ){
     Db *pDb;
@@ -1745,7 +1745,7 @@ void sqlite3AddNotNull(Parse *pParse, int onError){
 ** If none of the substrings in the above table are found,
 ** SQLITE_AFF_NUMERIC is returned.
 */
-char sqlite3AffinityType(const char *zIn, Column *pCol){
+char sqlite3AffinityType(const char *zIn _Noescape, Column *pCol){
   u32 h = 0;
   char aff = SQLITE_AFF_NUMERIC;
   const char *zChar = 0;
@@ -4902,7 +4902,7 @@ void sqlite3IdListDelete(sqlite3 *db, IdList *pList){
 ** Return the index in pList of the identifier named zId.  Return -1
 ** if not found.
 */
-int sqlite3IdListIndex(IdList *pList, const char *zName){
+int sqlite3IdListIndex(IdList *pList, const char *zName _Noescape){
   int i;
   assert( pList!=0 );
   for(i=0; i<pList->nId; i++){
