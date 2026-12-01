@@ -152,9 +152,21 @@ void sqlite3VdbeSwap(Vdbe *pA, Vdbe *pB){
 }
 
 /*
+** The number of opcodes in the first allocation of Vdbe.aOp: 1KB worth.
+** Under SQLITE_SAFEC_LAYOUT an Op is several times larger, because P4 is a
+** struct, so the count of a plain build is kept: callers of
+** sqlite3VdbeAddOpList() rely on that many slots after one allocation.
+*/
+#ifdef SQLITE_SAFEC_LAYOUT
+# define VDBE_FIRST_NOP 42
+#else
+# define VDBE_FIRST_NOP (1024/sizeof(Op))
+#endif
+
+/*
 ** Resize the Vdbe.aOp array so that it is at least nOp elements larger
 ** than its current size. nOp is guaranteed to be less than or equal
-** to 1024/sizeof(Op).
+** to VDBE_FIRST_NOP.
 **
 ** If an out-of-memory error occurs while resizing the array, return
 ** SQLITE_NOMEM. In this case Vdbe.aOp and Vdbe.nOpAlloc remain
@@ -177,7 +189,7 @@ static int growOpArray(Vdbe *v, int nOp){
                         : (sqlite3_int64)v->nOpAlloc+nOp);
 #else
   sqlite3_int64 nNew = (v->nOpAlloc ? 2*(sqlite3_int64)v->nOpAlloc
-                        : (sqlite3_int64)(1024/sizeof(Op)));
+                        : (sqlite3_int64)(VDBE_FIRST_NOP));
   UNUSED_PARAMETER(nOp);
 #endif
 
@@ -187,7 +199,7 @@ static int growOpArray(Vdbe *v, int nOp){
     return SQLITE_NOMEM;
   }
 
-  assert( nOp<=(int)(1024/sizeof(Op)) );
+  assert( nOp<=(int)(VDBE_FIRST_NOP) );
   assert( nNew>=(v->nOpAlloc+nOp) );
   pNew = sqlite3DbRealloc(p->db, v->aOp, nNew*sizeof(Op));
   if( pNew ){
@@ -219,6 +231,60 @@ static void test_addop_breakpoint(int pc, Op *pOp){
 }
 #endif
 
+/*
+** Under SQLITE_SAFEC_LAYOUT, VdbeOp.p4 is a struct, not a union.  A P4
+** pointer handed over as a void* then goes into the member that its p4type
+** names, and is read back from that member; clearing P4 clears them all.
+*/
+#ifdef SQLITE_SAFEC_LAYOUT
+/* Trusted: p4type says what the void* points to, as for every P4 */
+__unsafe static void vdbeP4Set(Op *pOp, int p4type, void *p){
+  switch( p4type ){
+    case P4_COLLSEQ:    pOp->p4.pColl = (CollSeq*)p;         break;
+    case P4_SUBPROGRAM: pOp->p4.pProgram = (SubProgram*)p;   break;
+    case P4_TABLE:
+    case P4_TABLEREF:   pOp->p4.pTab = (Table*)p;            break;
+    case P4_INDEX:      pOp->p4.pIdx = (Index*)p;            break;
+    case P4_FUNCDEF:    pOp->p4.pFunc = (FuncDef*)p;         break;
+    case P4_KEYINFO:    pOp->p4.pKeyInfo = (KeyInfo*)p;      break;
+#ifdef SQLITE_ENABLE_CURSOR_HINTS
+    case P4_EXPR:       pOp->p4.pExpr = (Expr*)p;            break;
+#endif
+    case P4_MEM:        pOp->p4.pMem = (Mem*)p;              break;
+    case P4_VTAB:       pOp->p4.pVtab = (VTable*)p;          break;
+    case P4_INTARRAY:   pOp->p4.ai = (u32*)p;                break;
+    case P4_FUNCCTX:    pOp->p4.pCtx = (sqlite3_context*)p;  break;
+    case P4_SUBRTNSIG:  pOp->p4.pSubrtnSig = (SubrtnSig*)p;  break;
+    default:            pOp->p4.z = (char*)p;                break;
+  }
+}
+/* Trusted: the member p4type names, seen as the void* freeP4() takes */
+__unsafe static void *vdbeP4Get(const Op *pOp){
+  switch( pOp->p4type ){
+    case P4_COLLSEQ:    return pOp->p4.pColl;
+    case P4_SUBPROGRAM: return pOp->p4.pProgram;
+    case P4_TABLE:
+    case P4_TABLEREF:   return pOp->p4.pTab;
+    case P4_INDEX:      return pOp->p4.pIdx;
+    case P4_FUNCDEF:    return pOp->p4.pFunc;
+    case P4_KEYINFO:    return pOp->p4.pKeyInfo;
+#ifdef SQLITE_ENABLE_CURSOR_HINTS
+    case P4_EXPR:       return pOp->p4.pExpr;
+#endif
+    case P4_MEM:        return pOp->p4.pMem;
+    case P4_VTAB:       return pOp->p4.pVtab;
+    case P4_INTARRAY:   return pOp->p4.ai;
+    case P4_FUNCCTX:    return pOp->p4.pCtx;
+    case P4_SUBRTNSIG:  return pOp->p4.pSubrtnSig;
+    default:            return pOp->p4.z;
+  }
+}
+# define vdbeP4Clear(pOp) memset(&(pOp)->p4, 0, sizeof((pOp)->p4))
+#else
+# define vdbeP4Set(pOp,T,P) ((pOp)->p4.p = (P))
+# define vdbeP4Get(pOp)     ((pOp)->p4.p)
+# define vdbeP4Clear(pOp)   ((pOp)->p4.p = 0)
+#endif
 /*
 ** Slow paths for sqlite3VdbeAddOp3() and sqlite3VdbeAddOp4Int() for the
 ** unusual case when we need to increase the size of the Vdbe.aOp[] array
@@ -288,7 +354,7 @@ int sqlite3VdbeAddOp3(Vdbe *p, int op, int p1, int p2, int p3){
   pOp->p1 = p1;
   pOp->p2 = p2;
   pOp->p3 = p3;
-  pOp->p4.p = 0;
+  vdbeP4Clear(pOp);
   pOp->p4type = P4_NOTUSED;
 
   /* Replicate this logic in sqlite3VdbeAddOp4Int()
@@ -1196,7 +1262,7 @@ VdbeOp *sqlite3VdbeAddOpList(
     }
     pOut->p3 = aOp->p3;
     pOut->p4type = P4_NOTUSED;
-    pOut->p4.p = 0;
+    vdbeP4Clear(pOut);
     pOut->p5 = 0;
 #ifdef SQLITE_ENABLE_EXPLAIN_COMMENTS
     pOut->zComment = 0;
@@ -1469,7 +1535,7 @@ static void vdbeFreeOpArray(sqlite3 *db, Op *aOp, int nOp){
   if( aOp ){
     Op *pOp = &aOp[nOp-1];
     while(1){  /* Exit via break */
-      if( pOp->p4type <= P4_FREE_IF_LE ) freeP4(db, pOp->p4type, pOp->p4.p);
+      if( pOp->p4type <= P4_FREE_IF_LE ) freeP4(db, pOp->p4type, vdbeP4Get(pOp));
 #ifdef SQLITE_ENABLE_EXPLAIN_COMMENTS
       sqlite3DbFree(db, pOp->zComment);
 #endif    
@@ -1505,9 +1571,9 @@ int sqlite3VdbeChangeToNoop(Vdbe *p, int addr){
   if( p->db->mallocFailed ) return 0;
   assert( addr>=0 && addr<p->nOp );
   pOp = &p->aOp[addr];
-  freeP4(p->db, pOp->p4type, pOp->p4.p);
+  freeP4(p->db, pOp->p4type, vdbeP4Get(pOp));
   pOp->p4type = P4_NOTUSED;
-  pOp->p4.z = 0;
+  vdbeP4Clear(pOp);
   pOp->opcode = OP_Noop;
   return 1;
 }
@@ -1584,7 +1650,7 @@ static void SQLITE_NOINLINE vdbeChangeP4Full(
   if( pOp->p4type ){
     assert( pOp->p4type > P4_FREE_IF_LE );
     pOp->p4type = 0;
-    pOp->p4.p = 0;
+    vdbeP4Clear(pOp);
   }
   if( n<0 ){
     sqlite3VdbeChangeP4(p, (int)(pOp - p->aOp), zP4, n);
@@ -1622,7 +1688,7 @@ void sqlite3VdbeChangeP4(Vdbe *p, int addr, const char *zP4, int n){
     pOp->p4type = P4_INT32;
   }else if( zP4!=0 ){
     assert( n<0 );
-    pOp->p4.p = (void*)zP4;
+    vdbeP4Set(pOp, n, (void*)zP4);
     pOp->p4type = (signed char)n;
     if( n==P4_VTAB ) sqlite3VtabLock((VTable*)zP4);
   }
@@ -1649,7 +1715,7 @@ void sqlite3VdbeAppendP4(Vdbe *p, void *pP4, int n){
     pOp = &p->aOp[p->nOp-1];
     assert( pOp->p4type==P4_NOTUSED );
     pOp->p4type = n;
-    pOp->p4.p = pP4;
+    vdbeP4Set(pOp, n, pP4);
   }
 }
 

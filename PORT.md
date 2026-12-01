@@ -68,6 +68,12 @@ pointers become structs. Plain builds are unchanged.
   `Parse.u1`, `Walker.u`, `VdbeCursor.ub` and `uc`, `Mem.u` (its `r`, `i` and
   `nZero` still share bytes in an inner union, as they hold no pointers),
   `WhereLevel.u`, `WhereLoop.u`, `WhereTerm.u`.
+- `VdbeOp.p4` (second session): its generic writes and frees go through
+  `vdbeP4Set()`, `vdbeP4Get()` and `vdbeP4Clear()` in vdbeaux.c, which under the
+  layout use the member that `p4type` names (plain builds: `p4.p` as
+  before).  An Op grows from 24 to about 136 bytes, so the first `aOp`
+  allocation is counted in opcodes (`VDBE_FIRST_NOP`, 42), not 1KB, which
+  `sqlite3VdbeAddOpList()` relies on.
 - Two places relied on members sharing bytes, found by running the tests on
   the layout with `SQLITE_DEBUG`: `dupedExprStructSize()` tested `x.pList` to
   mean "x is set" (now it tests the member that is live), and
@@ -121,11 +127,6 @@ the only problem (48 functions).
 
 ## Open problems
 
-- `VdbeOp.p4` is still a union.  It is written as `p4.p` (`sqlite3VdbeChangeP4`,
-  `sqlite3VdbeAppendP4`) and freed through `p4.p` (`freeP4`), and read as
-  the typed member `p4type` names.  Under the layout it needs the writes and
-  the free to go by `p4type`; as a struct it would make each opcode about
-  120 bytes larger.
 - Phase 2 (ownership, the ClangIR pass) has not been looked at: it runs only
   once the front end reports no errors.
 - Unmarked pointer fields are non-null under Safe C, and loading a null from
@@ -134,10 +135,10 @@ the only problem (48 functions).
 
 ## Trusted sites (`__unsafe`, `_Trusted`)
 
-30 functions or macros are `__unsafe` (one of them also `_Trusted`), each with a
+32 functions or macros are `__unsafe` (one of them also `_Trusted`), each with a
 one-line comment above it saying why: 22 in the allocator (malloc.c, mem1.c,
 `allocSpace()`), 4 conversions between public and internal names (vdbe.h,
-os_unix.c), and 4 in sqliteInt.h (`SQLITE_TRANSIENT`, SQL function pointers
+os_unix.c), 2 for P4 (vdbeaux.c), and 4 in sqliteInt.h (`SQLITE_TRANSIENT`, SQL function pointers
 from the application, and the two `va_arg` macros, used 112 times).
 
 | Site | Why |
@@ -150,6 +151,7 @@ from the application, and the two `va_arg` macros, used 112 times).
 | vdbe.h `sqlite3VdbeFromStmt()`, `sqlite3VdbeToStmt()` | `sqlite3_stmt` is never defined; every one SQLite hands out is a `Vdbe`. They replace 46 casts in vdbeapi.c, vdbeblob.c, prepare.c and legacy.c |
 | os_unix.c `unixFileOf()`, `unixFileBase()` | a `unixFile` begins with its `sqlite3_file`; every file this VFS is handed was set up by it. They replace 61 casts |
 | `SQLITE_VA_ARG`, `SQLITE_VA_PTR` (sqliteInt.h), 112 uses in main.c, printf.c, date.c, vdbeaux.c, vtab.c, btree.c | each reads one variadic argument as the type a printf format or a documented `sqlite3_config()`, `sqlite3_db_config()`, `sqlite3_test_control()` or `sqlite3_vtab_config()` verb says the caller passed; nothing can check that. The `__unsafe` block holds only the `va_arg` |
+| vdbeaux.c `vdbeP4Set()`, `vdbeP4Get()` (Safe C layout only) | a P4 pointer handed over as `void *` is the type its `p4type` names; they store it in, and read it from, that member of the P4 struct |
 
 ## Other changes
 
@@ -182,3 +184,4 @@ from the application, and the two `va_arg` macros, used 112 times).
 | 2026-12-01 | 4,819 | 16 read-only static tables declared `const` (type names, mode tables, `aOp` maps), so no thread can change them |
 | 2026-12-01 | 4,819 | a view whose column names are being computed is marked with `TF_ColsBusy`, not `nCol = -1` (build.c `viewGetColumnNames()`, select.c `selectExpander()`); no count change, it unblocks counting `aCol` |
 | 2026-12-01 | 4,709 | `Table.aCol` counted by `nCol`; `sqlite3ColumnsFromExprList()` takes the `Table` and sets both; `sqlite3AddColumn`, ALTER ADD COLUMN, views and `sqlite3_declare_vtab` set them together |
+| 2026-12-01 | 4,620 | `VdbeOp.p4` is a struct under the layout; its generic writes and frees go by `p4type` |
