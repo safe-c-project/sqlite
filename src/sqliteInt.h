@@ -669,6 +669,45 @@
 #include <ctype.h>
 
 /*
+** Safe C annotations (_Nullable, __counted_by, _Noescape, ...).  With the
+** Safe C compiler (-fsafe-c) they are checked; with any other compiler they
+** expand to nothing.
+*/
+#include "safec.h"
+
+#ifdef __SAFE_C__
+/*
+** SQLITE_TRANSIENT is the integer -1 made into a function pointer.  Safe C
+** forbids making up an address from an integer, so this one trusted function
+** makes it.  The result is only compared against, never called.
+*/
+__unsafe _Trusted static inline sqlite3_destructor_type _Static
+sqlite3SafecTransient(void){
+  return __unsafe_forge_single(sqlite3_destructor_type, ~(uintptr_t)0);
+}
+# undef SQLITE_TRANSIENT
+# define SQLITE_TRANSIENT sqlite3SafecTransient()
+#endif
+
+/*
+** Safe C does not allow a union to hold pointers: a read of the wrong member
+** would see bytes as a pointer.  With SQLITE_SAFEC_LAYOUT (always on for
+** Safe C, and available to any compiler so that the layout can be tested)
+** the unions that hold pointers become structs.  The code reads each one
+** only as the member that was written, so it works the same either way;
+** only the objects grow.
+*/
+#if defined(__SAFE_C__) && !defined(SQLITE_SAFEC_LAYOUT)
+# define SQLITE_SAFEC_LAYOUT 1
+#endif
+#ifdef SQLITE_SAFEC_LAYOUT
+# define SQLITE_PTR_UNION struct
+# define YYMINORSTRUCT 1
+#else
+# define SQLITE_PTR_UNION union
+#endif
+
+/*
 ** Use a macro to replace memcpy() if compiled with SQLITE_INLINE_MEMCPY.
 ** This allows better measurements of where memcpy() is used when running
 ** cachegrind.  But this macro version of memcpy() is very slow so it

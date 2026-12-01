@@ -4314,7 +4314,14 @@ void print_stack_union(
   fprintf(out,"#define %sTOKENTYPE %s\n",name,
     lemp->tokentype?lemp->tokentype:"void*");  lineno++;
   if( mhflag ){ fprintf(out,"#endif\n"); lineno++; }
+  /* A union may not hold pointers in Safe C, so YYMINORSTRUCT makes the
+  ** minor type a struct.  Every stack entry is read as the type of the
+  ** symbol it holds, so the parser works the same either way. */
+  fprintf(out,"#ifdef YYMINORSTRUCT\n"); lineno++;
+  fprintf(out,"typedef struct {\n"); lineno++;
+  fprintf(out,"#else\n"); lineno++;
   fprintf(out,"typedef union {\n"); lineno++;
+  fprintf(out,"#endif\n"); lineno++;
   fprintf(out,"  int yyinit;\n"); lineno++;
   fprintf(out,"  %sTOKENTYPE yy0;\n",name); lineno++;
   for(i=0; i<arraysize; i++){

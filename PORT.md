@@ -1,0 +1,71 @@
+# SQLite under Safe C
+
+Branch `safe-c` of this fork ports SQLite's sources (`src/*.c`, `src/*.h`, and
+the parser generator) to Safe C. Phase 1: the generated amalgamation compiles
+through Safe C's front end with zero errors, and SQLite's behavior does not
+change.
+
+## How the count is taken
+
+```
+./configure --with-tcl=$(xcrun --show-sdk-path)/System/Library/Frameworks/Tcl.framework
+make sqlite3.c
+SDKROOT=$(xcrun --show-sdk-path) \
+  /path/to/llvm-safe-c/build.noindex/bin/clang -fsafe-c -fsyntax-only \
+  -ferror-limit=0 -w sqlite3.c 2>&1 | grep -c ' error: '
+```
+
+No `-D` options: this checks the default configuration of the amalgamation.
+
+## Behavior gate
+
+After each step, with the system clang:
+
+- `make sqlite3 testfixture`, then a subset of the test suite, run with
+  `./testfixture test/X.test` for each of: select1 select4 select6 insert
+  insert4 expr func func3 where where2 join join2 trigger1 trigger2 alter
+  alter2 altertab pragma json101 json102 date date2 btree01 delete update
+  upsert1 window1 window2 with1 fkey1 fkey2 analyze vtab1 attach collate1
+  printf autoinc index rowid types like sort subquery view e_select
+  tkt-3998683a16 corrupt (about 40,000 test cases, 5 seconds). Each test's
+  error count must match the count before the change. On the base commit
+  func.test has 9 errors and json101.test 2, with the Tcl 8.5 that macOS ships;
+  they are the same before and after every step.
+- The same subset with a testfixture built with `OPTS=-DSQLITE_SAFEC_LAYOUT`
+  (see below), which is the layout Safe C compiles.
+- `make quicktest` at milestones. On the base commit (c4a7aa7) it reports 90
+  errors out of 996,041 tests, in 11 test files in each of its two
+  configurations (Tcl 8.5 again).
+
+## The layout of unions
+
+Safe C does not allow a union to hold a pointer. `sqliteInt.h` defines
+`SQLITE_SAFEC_LAYOUT` for Safe C (any compiler can be given it, so the layout
+is tested by the ordinary test suite), and with it the unions that hold
+pointers become structs. Plain builds are unchanged.
+
+- The parser's `YYMINORTYPE`: `tool/lemon.c` emits `typedef struct` when
+  `YYMINORSTRUCT` is defined, which `sqliteInt.h` does under
+  `SQLITE_SAFEC_LAYOUT`. Every parser stack entry is read as the type of the
+  symbol it holds, so nothing reads a member that was not written.
+
+## Trusted sites (`__unsafe`, `_Trusted`)
+
+| Site | Why |
+|---|---|
+| `sqlite3SafecTransient()` (sqliteInt.h) | `SQLITE_TRANSIENT` is the integer -1 made into a function pointer; it is compared against, never called |
+
+## Other changes
+
+- `src/safec.h`: a copy of Safe C's `safec.h` (`safe-c-std/safec.h`, Apache-2.0
+  with LLVM exception, not public domain), included by `sqliteInt.h` and
+  copied into the amalgamation. The annotations expand to nothing for any
+  other compiler.
+
+## Log
+
+| Date | Errors | Change |
+|---|---|---|
+| 2026-12-01 | 8,477 | upstream c4a7aa7, no changes |
+| 2026-12-01 | 8,412 | safec.h included; `SQLITE_TRANSIENT` made by one trusted function |
+| 2026-12-01 | 7,562 | the parser's minor type is a struct under `SQLITE_SAFEC_LAYOUT` |

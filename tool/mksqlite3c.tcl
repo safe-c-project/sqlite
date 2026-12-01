@@ -187,6 +187,7 @@ foreach hdr {
    pcache.h
    pragma.h
    rtree.h
+   safec.h
    sqlite3session.h
    sqlite3.h
    sqlite3ext.h

@@ -1448,6 +1448,7 @@ SRC05 = \
   pragma.h \
   $(TOP)\src\sqlite.h.in \
   $(TOP)\src\sqlite3ext.h \
+  $(TOP)\src\safec.h \
   $(TOP)\src\sqliteInt.h \
   $(TOP)\src\sqliteLimit.h \
   $(TOP)\src\vdbe.h \
@@ -1652,6 +1653,7 @@ HDR = \
    pragma.h \
    $(SQLITE3H) \
    sqlite3ext.h \
+   $(TOP)\src\safec.h \
    $(TOP)\src\sqliteInt.h \
    $(TOP)\src\sqliteLimit.h \
    $(TOP)\src\vdbe.h \
