@@ -42,6 +42,8 @@ After each step, with the system clang:
   At fd062bd (the `va_arg` step) both the plain and the layout quicktest
   again report 90 errors out of 996,041 and 996,101 tests, in the same 22
   runs as the base commit.
+  At b41757c (the last code change) the same again: plain 90 errors out of
+  996,041, layout 90 out of 996,101, the same 22 runs.
 
 ## The layout of unions
 
