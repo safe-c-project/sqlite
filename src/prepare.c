@@ -735,7 +735,7 @@ static int sqlite3Prepare(
   sParse.db = db;
   if( pReprepare ){
     sParse.pReprepare = pReprepare;
-    sParse.explain = sqlite3_stmt_isexplain((sqlite3_stmt*)pReprepare);
+    sParse.explain = sqlite3_stmt_isexplain(sqlite3VdbeToStmt(pReprepare));
   }else{
     assert( sParse.pReprepare==0 );
   }
@@ -850,7 +850,7 @@ static int sqlite3Prepare(
     }
   }else{
     assert( sParse.zErrMsg==0 );
-    *ppStmt = (sqlite3_stmt*)sParse.pVdbe;
+    *ppStmt = sqlite3VdbeToStmt(sParse.pVdbe);
     rc = SQLITE_OK;
     sqlite3ErrorClear(db);
   }
@@ -926,7 +926,7 @@ int sqlite3Reprepare(Vdbe *p){
   u8 prepFlags;
 
   assert( sqlite3_mutex_held(sqlite3VdbeDb(p)->mutex) );
-  zSql = sqlite3_sql((sqlite3_stmt *)p);
+  zSql = sqlite3_sql(sqlite3VdbeToStmt(p));
   assert( zSql!=0 );  /* Reprepare only called for prepare_v2() statements */
   db = sqlite3VdbeDb(p);
   assert( sqlite3_mutex_held(db->mutex) );
@@ -941,10 +941,10 @@ int sqlite3Reprepare(Vdbe *p){
   }else{
     assert( pNew!=0 );
   }
-  sqlite3VdbeSwap((Vdbe*)pNew, p);
-  sqlite3TransferBindings(pNew, (sqlite3_stmt*)p);
-  sqlite3VdbeResetStepResult((Vdbe*)pNew);
-  sqlite3VdbeFinalize((Vdbe*)pNew);
+  sqlite3VdbeSwap(sqlite3VdbeFromStmt(pNew), p);
+  sqlite3TransferBindings(pNew, sqlite3VdbeToStmt(p));
+  sqlite3VdbeResetStepResult(sqlite3VdbeFromStmt(pNew));
+  sqlite3VdbeFinalize(sqlite3VdbeFromStmt(pNew));
   return SQLITE_OK;
 }
 

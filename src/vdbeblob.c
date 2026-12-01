@@ -55,7 +55,7 @@ struct Incrblob {
 static int blobSeekToRow(Incrblob *p, sqlite3_int64 iRow, char **pzErr){
   int rc;                         /* Error code */
   char *zErr = 0;                 /* Error message */
-  Vdbe *v = (Vdbe *)p->pStmt;
+  Vdbe *v = sqlite3VdbeFromStmt(p->pStmt);
 
   /* Set the value of register r[1] in the SQL statement to integer iRow. 
   ** This is done directly as a performance optimization
@@ -301,7 +301,7 @@ int sqlite3_blob_open(
         {OP_ResultRow,      1, 0, 0},  /* 4  */
         {OP_Halt,           0, 0, 0},  /* 5  */
       };
-      Vdbe *v = (Vdbe *)pBlob->pStmt;
+      Vdbe *v = sqlite3VdbeFromStmt(pBlob->pStmt);
       VdbeOp *aOp;
 
       sqlite3VdbeAddOp4Int(v, OP_Transaction, iDb, wrFlag, 
@@ -367,7 +367,7 @@ blob_open_out:
   if( rc==SQLITE_OK && db->mallocFailed==0 ){
     *ppBlob = (sqlite3_blob *)pBlob;
   }else{
-    if( pBlob && pBlob->pStmt ) sqlite3VdbeFinalize((Vdbe *)pBlob->pStmt);
+    if( pBlob && pBlob->pStmt ) sqlite3VdbeFinalize(sqlite3VdbeFromStmt(pBlob->pStmt));
     sqlite3DbFree(db, pBlob);
   }
   sqlite3ErrorWithMsg(db, rc, (zErr ? "%s" : (char*)0), zErr);
@@ -436,12 +436,12 @@ static SQLITE_NOINLINE int blobReadWriteRetry(
   sqlite3BtreeEnterCursor(p->pCsr);
   iRow = sqlite3BtreeIntegerKey(p->pCsr);
   sqlite3BtreeLeaveCursor(p->pCsr);
-  ((Vdbe*)p->pStmt)->rc = SQLITE_OK;
+  (sqlite3VdbeFromStmt(p->pStmt))->rc = SQLITE_OK;
   if( NEVER(p->bRetry) || sqlite3FaultSim(210) ){
     /* It should not be possible for blobReadWrite() and blobReadWriteRetry()
     ** to get into a loop, but we check anyway, for safety. */
     rc = SQLITE_ABORT;
-    sqlite3VdbeFinalize((Vdbe*)p->pStmt);
+    sqlite3VdbeFinalize(sqlite3VdbeFromStmt(p->pStmt));
     p->pStmt = 0;
   }else{
     rc = blobSeekToRow(p, iRow, &zErr);
@@ -479,7 +479,7 @@ static int blobReadWrite(
   if( p==0 ) return SQLITE_MISUSE_BKPT;
   db = p->db;
   sqlite3_mutex_enter(db->mutex);
-  v = (Vdbe*)p->pStmt;
+  v = sqlite3VdbeFromStmt(p->pStmt);
 
   if( n<0 || iOffset<0 || ((sqlite3_int64)iOffset+n)>p->nByte ){
     /* Request is out of range. Return a transient error. */
@@ -612,7 +612,7 @@ int sqlite3_blob_reopen(sqlite3_blob *pBlob, sqlite3_int64 iRow){
     rc = SQLITE_ABORT;
   }else{
     char *zErr;
-    ((Vdbe*)p->pStmt)->rc = SQLITE_OK;
+    (sqlite3VdbeFromStmt(p->pStmt))->rc = SQLITE_OK;
     rc = blobSeekToRow(p, iRow, &zErr);
     if( rc!=SQLITE_OK ){
       sqlite3ErrorWithMsg(db, rc, (zErr ? "%s" : (char*)0), zErr);

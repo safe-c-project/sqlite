@@ -84,6 +84,7 @@ pointers become structs. Plain builds are unchanged.
 | malloc.c: `sqlite3Malloc`, `sqlite3MallocZero`, `sqlite3Realloc`, `sqlite3DbMallocZero`, `sqlite3DbMallocRaw`, `sqlite3DbMallocRawNN`, `sqlite3DbRealloc`, `sqlite3DbReallocOrFree`, `mallocWithAlarm`, `sqlite3MallocSize`, `sqlite3DbMallocSize` | the allocator: it hands out raw memory (the lookaside slots, the configured `xMalloc`) of the size asked for. The allocating ones are marked `alloc_size` (`SQLITE_ALLOC_SIZE`, Safe C only), so every caller gets a pointer with the bounds it asked for and is checked against them |
 | mem1.c: `sqlite3MemMalloc`, `sqlite3MemFree`, `sqlite3MemSize`, `sqlite3MemRealloc`, `sqlite3MemInit`, `sqlite3MemSetDefault` | the default allocator back end: wraps the system `malloc`, keeping each allocation's size in a header word before it |
 | vdbeaux.c `allocSpace()` | carves memory for a prepared statement's cells and cursors out of the space left over after its opcodes; marked `alloc_size`, so its callers get pointers with the bounds asked for |
+| vdbe.h `sqlite3VdbeFromStmt()`, `sqlite3VdbeToStmt()` | `sqlite3_stmt` is never defined; every one SQLite hands out is a `Vdbe`. They replace 46 casts in vdbeapi.c, vdbeblob.c, prepare.c and legacy.c |
 
 ## Other changes
 
@@ -108,3 +109,4 @@ pointers become structs. Plain builds are unchanged.
 | 2026-12-01 | 5,499 | `Vdbe.aMem` and `Vdbe.apCsr` counted by `nMem` and `nCursor`; `sqlite3VdbeMakeReady()` builds them in locals and sets each with its count |
 | 2026-12-01 | 5,360 | `_Noescape` on 19 more functions that only read their string parameters (`sqlite3AuthCheck`, `sqlite3CheckObjectName`, `sqlite3ErrorWithMsg`, ...) |
 | 2026-12-01 | 5,266 | `sqlite3.h` gains `SQLITE_NOESCAPE` (`_Noescape` under Safe C, nothing otherwise) on `sqlite3_stricmp`, `sqlite3_strnicmp`, `sqlite3_strglob`, `sqlite3_strlike`, `sqlite3_result_error`, `sqlite3_str_appendall`, `sqlite3_exec`, and on their entries in `sqlite3ext.h` |
+| 2026-12-01 | 5,162 | casts between `sqlite3_stmt` and `Vdbe` go through two trusted functions |

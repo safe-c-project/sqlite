@@ -29,7 +29,7 @@
 int sqlite3_expired(sqlite3_stmt *pStmt){
   int iRet = 1;
   if( pStmt ){
-    Vdbe *p = (Vdbe*)pStmt;
+    Vdbe *p = sqlite3VdbeFromStmt(pStmt);
     sqlite3_mutex_enter(p->db->mutex);
     iRet = p->expired;
     sqlite3_mutex_leave(p->db->mutex);
@@ -109,7 +109,7 @@ int sqlite3_finalize(sqlite3_stmt *pStmt){
     ** pointer is a harmless no-op. */
     rc = SQLITE_OK;
   }else{
-    Vdbe *v = (Vdbe*)pStmt;
+    Vdbe *v = sqlite3VdbeFromStmt(pStmt);
     sqlite3 *db = v->db;
     if( vdbeSafety(v) ) return SQLITE_MISUSE_BKPT;
 #if defined(SQLITE_DISPOSAL_NOTIFIER)
@@ -139,7 +139,7 @@ int sqlite3_reset(sqlite3_stmt *pStmt){
   if( pStmt==0 ){
     rc = SQLITE_OK;
   }else{
-    Vdbe *v = (Vdbe*)pStmt;
+    Vdbe *v = sqlite3VdbeFromStmt(pStmt);
     sqlite3 *db = v->db;
     sqlite3_mutex_enter(db->mutex);
     checkProfileCallback(db, v);
@@ -158,7 +158,7 @@ int sqlite3_reset(sqlite3_stmt *pStmt){
 int sqlite3_clear_bindings(sqlite3_stmt *pStmt){
   int i;
   int rc = SQLITE_OK;
-  Vdbe *p = (Vdbe*)pStmt;
+  Vdbe *p = sqlite3VdbeFromStmt(pStmt);
   u32 maskSmallInt = 0;  /* Bitmask of bindings with value 0 or 1 */
 #if SQLITE_THREADSAFE
   sqlite3_mutex *mutex;
@@ -915,12 +915,12 @@ static int sqlite3Step(Vdbe *p){
       */
 #ifdef SQLITE_OMIT_AUTORESET
       if( (rc = p->rc&0xff)==SQLITE_BUSY || rc==SQLITE_LOCKED ){
-        sqlite3_reset((sqlite3_stmt*)p);
+        sqlite3_reset(sqlite3VdbeToStmt(p));
       }else{
         return SQLITE_MISUSE_BKPT;
       }
 #else
-      sqlite3_reset((sqlite3_stmt*)p);
+      sqlite3_reset(sqlite3VdbeToStmt(p));
 #endif
       assert( p->eVdbeState==VDBE_READY_STATE );
       goto restart_step;
@@ -989,7 +989,7 @@ end_of_step:
 */
 int sqlite3_step(sqlite3_stmt *pStmt){
   int rc = SQLITE_OK;      /* Result from sqlite3Step() */
-  Vdbe *v = (Vdbe*)pStmt;  /* the prepared statement */
+  Vdbe *v = sqlite3VdbeFromStmt(pStmt);  /* the prepared statement */
   int cnt = 0;             /* Counter to prevent infinite loop of reprepares */
   sqlite3 *db;             /* The database connection */
 
@@ -1341,7 +1341,7 @@ int sqlite3_aggregate_count(sqlite3_context *p){
 ** Return the number of columns in the result set for the statement pStmt.
 */
 int sqlite3_column_count(sqlite3_stmt *pStmt){
-  Vdbe *pVm = (Vdbe *)pStmt;
+  Vdbe *pVm = sqlite3VdbeFromStmt(pStmt);
   if( pVm==0 ) return 0;
   return pVm->nResColumn;
 }
@@ -1351,7 +1351,7 @@ int sqlite3_column_count(sqlite3_stmt *pStmt){
 ** currently executing statement pStmt.
 */
 int sqlite3_data_count(sqlite3_stmt *pStmt){
-  Vdbe *pVm = (Vdbe *)pStmt;
+  Vdbe *pVm = sqlite3VdbeFromStmt(pStmt);
   if( pVm==0 || pVm->pResultRow==0 ) return 0;
   return pVm->nResColumn;
 }
@@ -1404,7 +1404,7 @@ static Mem *columnMem(sqlite3_stmt *pStmt, int i){
   Vdbe *pVm;
   Mem *pOut;
 
-  pVm = (Vdbe *)pStmt;
+  pVm = sqlite3VdbeFromStmt(pStmt);
   if( pVm==0 ) return (Mem*)columnNullValue();
   assert( pVm->db );
   sqlite3_mutex_enter(pVm->db->mutex);
@@ -1442,7 +1442,7 @@ static void columnMallocFailure(sqlite3_stmt *pStmt)
   ** SQLITE_NOMEM. The next call to _step() (if any) will return SQLITE_ERROR
   ** and _finalize() will return NOMEM.
   */
-  Vdbe *p = (Vdbe *)pStmt;
+  Vdbe *p = sqlite3VdbeFromStmt(pStmt);
   if( p ){
     assert( p->db!=0 );
     assert( sqlite3_mutex_held(p->db->mutex) );
@@ -1577,7 +1577,7 @@ static const void *columnName(
 #endif
   if( N<0 ) return 0;
   ret = 0;
-  p = (Vdbe *)pStmt;
+  p = sqlite3VdbeFromStmt(pStmt);
   db = p->db;
   assert( db!=0 );
   sqlite3_mutex_enter(db->mutex);
@@ -1789,7 +1789,7 @@ static int bindText(
   void (*xDel)(void*),   /* Destructor for the data */
   u8 encoding            /* Encoding for the data + optional ENC_KEEPBOM */
 ){
-  Vdbe *p = (Vdbe *)pStmt;
+  Vdbe *p = sqlite3VdbeFromStmt(pStmt);
   Mem *pVar;
   int rc;
 
@@ -1859,7 +1859,7 @@ int sqlite3_bind_blob64(
 }
 int sqlite3_bind_double(sqlite3_stmt *pStmt, int i, double rValue){
   int rc;
-  Vdbe *p = (Vdbe *)pStmt;
+  Vdbe *p = sqlite3VdbeFromStmt(pStmt);
   rc = vdbeUnbind(p, (u32)(i-1));
   if( rc==SQLITE_OK ){
     assert( p!=0 && p->aVar!=0 && i>0 && i<=p->nVar ); /* tag-20240917-01 */
@@ -1873,7 +1873,7 @@ int sqlite3_bind_int(sqlite3_stmt *p, int i, int iValue){
 }
 int sqlite3_bind_int64(sqlite3_stmt *pStmt, int i, sqlite_int64 iValue){
   Mem *pVar;
-  Vdbe *p = (Vdbe*)pStmt;
+  Vdbe *p = sqlite3VdbeFromStmt(pStmt);
   if( vdbeSafetyNotNull(p) ){
     return SQLITE_MISUSE_BKPT;
   }
@@ -1915,7 +1915,7 @@ int sqlite3_bind_int64(sqlite3_stmt *pStmt, int i, sqlite_int64 iValue){
 }
 int sqlite3_bind_null(sqlite3_stmt *pStmt, int i){
   int rc;
-  Vdbe *p = (Vdbe*)pStmt;
+  Vdbe *p = sqlite3VdbeFromStmt(pStmt);
   rc = vdbeUnbind(p, (u32)(i-1));
   if( rc==SQLITE_OK ){
     assert( p!=0 && p->aVar!=0 && i>0 && i<=p->nVar ); /* tag-20240917-01 */
@@ -1931,7 +1931,7 @@ int sqlite3_bind_pointer(
   void (*xDestructor)(void*)
 ){
   int rc;
-  Vdbe *p = (Vdbe*)pStmt;
+  Vdbe *p = sqlite3VdbeFromStmt(pStmt);
   rc = vdbeUnbind(p, (u32)(i-1));
   if( rc==SQLITE_OK ){
     assert( p!=0 && p->aVar!=0 && i>0 && i<=p->nVar ); /* tag-20240917-01 */
@@ -2014,7 +2014,7 @@ int sqlite3_bind_value(sqlite3_stmt *pStmt, int i, const sqlite3_value *pValue){
 }
 int sqlite3_bind_zeroblob(sqlite3_stmt *pStmt, int i, int n){
   int rc;
-  Vdbe *p = (Vdbe *)pStmt;
+  Vdbe *p = sqlite3VdbeFromStmt(pStmt);
   rc = vdbeUnbind(p, (u32)(i-1));
   if( rc==SQLITE_OK ){
     assert( p!=0 && p->aVar!=0 && i>0 && i<=p->nVar ); /* tag-20240917-01 */
@@ -2030,7 +2030,7 @@ int sqlite3_bind_zeroblob(sqlite3_stmt *pStmt, int i, int n){
 }
 int sqlite3_bind_zeroblob64(sqlite3_stmt *pStmt, int i, sqlite3_uint64 n){
   int rc;
-  Vdbe *p = (Vdbe *)pStmt;
+  Vdbe *p = sqlite3VdbeFromStmt(pStmt);
 #ifdef SQLITE_ENABLE_API_ARMOR
   if( p==0 ) return SQLITE_MISUSE_BKPT;
 #endif
@@ -2051,7 +2051,7 @@ int sqlite3_bind_zeroblob64(sqlite3_stmt *pStmt, int i, sqlite3_uint64 n){
 ** This routine is added to support DBD::SQLite. 
 */
 int sqlite3_bind_parameter_count(sqlite3_stmt *pStmt){
-  Vdbe *p = (Vdbe*)pStmt;
+  Vdbe *p = sqlite3VdbeFromStmt(pStmt);
   return p ? p->nVar : 0;
 }
 
@@ -2062,7 +2062,7 @@ int sqlite3_bind_parameter_count(sqlite3_stmt *pStmt){
 ** The result is always UTF-8.
 */
 const char *sqlite3_bind_parameter_name(sqlite3_stmt *pStmt, int i){
-  Vdbe *p = (Vdbe*)pStmt;
+  Vdbe *p = sqlite3VdbeFromStmt(pStmt);
   if( p==0 ) return 0;
   return sqlite3VListNumToName(p->pVList, i);
 }
@@ -2077,15 +2077,15 @@ int sqlite3VdbeParameterIndex(Vdbe *p, const char *zName, int nName){
   return sqlite3VListNameToNum(p->pVList, zName, nName);
 }
 int sqlite3_bind_parameter_index(sqlite3_stmt *pStmt, const char *zName){
-  return sqlite3VdbeParameterIndex((Vdbe*)pStmt, zName, sqlite3Strlen30(zName));
+  return sqlite3VdbeParameterIndex(sqlite3VdbeFromStmt(pStmt), zName, sqlite3Strlen30(zName));
 }
 
 /*
 ** Transfer all bindings from the first statement over to the second.
 */
 int sqlite3TransferBindings(sqlite3_stmt *pFromStmt, sqlite3_stmt *pToStmt){
-  Vdbe *pFrom = (Vdbe*)pFromStmt;
-  Vdbe *pTo = (Vdbe*)pToStmt;
+  Vdbe *pFrom = sqlite3VdbeFromStmt(pFromStmt);
+  Vdbe *pTo = sqlite3VdbeFromStmt(pToStmt);
   int i;
   assert( pTo->db==pFrom->db );
   assert( pTo->nVar==pFrom->nVar );
@@ -2111,8 +2111,8 @@ int sqlite3TransferBindings(sqlite3_stmt *pFromStmt, sqlite3_stmt *pToStmt){
 ** SQLITE_OK is returned.
 */
 int sqlite3_transfer_bindings(sqlite3_stmt *pFromStmt, sqlite3_stmt *pToStmt){
-  Vdbe *pFrom = (Vdbe*)pFromStmt;
-  Vdbe *pTo = (Vdbe*)pToStmt;
+  Vdbe *pFrom = sqlite3VdbeFromStmt(pFromStmt);
+  Vdbe *pTo = sqlite3VdbeFromStmt(pToStmt);
   if( pFrom->nVar!=pTo->nVar ){
     return SQLITE_ERROR;
   }
@@ -2135,7 +2135,7 @@ int sqlite3_transfer_bindings(sqlite3_stmt *pFromStmt, sqlite3_stmt *pToStmt){
 ** the statement in the first place.
 */
 sqlite3 *sqlite3_db_handle(sqlite3_stmt *pStmt){
-  return pStmt ? ((Vdbe*)pStmt)->db : 0;
+  return pStmt ? (sqlite3VdbeFromStmt(pStmt))->db : 0;
 }
 
 /*
@@ -2143,7 +2143,7 @@ sqlite3 *sqlite3_db_handle(sqlite3_stmt *pStmt){
 ** database.
 */
 int sqlite3_stmt_readonly(sqlite3_stmt *pStmt){
-  return pStmt ? ((Vdbe*)pStmt)->readOnly : 1;
+  return pStmt ? (sqlite3VdbeFromStmt(pStmt))->readOnly : 1;
 }
 
 /*
@@ -2151,14 +2151,14 @@ int sqlite3_stmt_readonly(sqlite3_stmt *pStmt){
 ** statement is an EXPLAIN QUERY PLAN
 */
 int sqlite3_stmt_isexplain(sqlite3_stmt *pStmt){
-  return pStmt ? ((Vdbe*)pStmt)->explain : 0;
+  return pStmt ? (sqlite3VdbeFromStmt(pStmt))->explain : 0;
 }
 
 /*
 ** Set the explain mode for a statement.
 */
 int sqlite3_stmt_explain(sqlite3_stmt *pStmt, int eMode){
-  Vdbe *v = (Vdbe*)pStmt;
+  Vdbe *v = sqlite3VdbeFromStmt(pStmt);
   int rc;
 #ifdef SQLITE_ENABLE_API_ARMOR
   if( pStmt==0 ) return SQLITE_MISUSE_BKPT;
@@ -2199,7 +2199,7 @@ int sqlite3_stmt_explain(sqlite3_stmt *pStmt, int eMode){
 ** Return true if the prepared statement is in need of being reset.
 */
 int sqlite3_stmt_busy(sqlite3_stmt *pStmt){
-  Vdbe *v = (Vdbe*)pStmt;
+  Vdbe *v = sqlite3VdbeFromStmt(pStmt);
   return v!=0 && v->eVdbeState==VDBE_RUN_STATE;
 }
 
@@ -2219,9 +2219,9 @@ sqlite3_stmt *sqlite3_next_stmt(sqlite3 *pDb, sqlite3_stmt *pStmt){
 #endif
   sqlite3_mutex_enter(pDb->mutex);
   if( pStmt==0 ){
-    pNext = (sqlite3_stmt*)pDb->pVdbe;
+    pNext = sqlite3VdbeToStmt(pDb->pVdbe);
   }else{
-    pNext = (sqlite3_stmt*)((Vdbe*)pStmt)->pVNext;
+    pNext = (sqlite3_stmt*)(sqlite3VdbeFromStmt(pStmt))->pVNext;
   }
   sqlite3_mutex_leave(pDb->mutex);
   return pNext;
@@ -2231,7 +2231,7 @@ sqlite3_stmt *sqlite3_next_stmt(sqlite3 *pDb, sqlite3_stmt *pStmt){
 ** Return the value of a status counter for a prepared statement
 */
 int sqlite3_stmt_status(sqlite3_stmt *pStmt, int op, int resetFlag){
-  Vdbe *pVdbe = (Vdbe*)pStmt;
+  Vdbe *pVdbe = sqlite3VdbeFromStmt(pStmt);
   u32 v;
 #ifdef SQLITE_ENABLE_API_ARMOR
   if( !pStmt
@@ -2263,7 +2263,7 @@ int sqlite3_stmt_status(sqlite3_stmt *pStmt, int op, int resetFlag){
 ** Return the SQL associated with a prepared statement
 */
 const char *sqlite3_sql(sqlite3_stmt *pStmt){
-  Vdbe *p = (Vdbe *)pStmt;
+  Vdbe *p = sqlite3VdbeFromStmt(pStmt);
   return p ? p->zSql : 0;
 }
 
@@ -2283,7 +2283,7 @@ char *sqlite3_expanded_sql(sqlite3_stmt *pStmt){
   char *z = 0;
   const char *zSql = sqlite3_sql(pStmt);
   if( zSql ){
-    Vdbe *p = (Vdbe *)pStmt;
+    Vdbe *p = sqlite3VdbeFromStmt(pStmt);
     sqlite3_mutex_enter(p->db->mutex);
     z = sqlite3VdbeExpandSql(p, zSql);
     sqlite3_mutex_leave(p->db->mutex);
@@ -2297,7 +2297,7 @@ char *sqlite3_expanded_sql(sqlite3_stmt *pStmt){
 ** Return the normalized SQL associated with a prepared statement.
 */
 const char *sqlite3_normalized_sql(sqlite3_stmt *pStmt){
-  Vdbe *p = (Vdbe *)pStmt;
+  Vdbe *p = sqlite3VdbeFromStmt(pStmt);
   if( p==0 ) return 0;
   if( p->zNormSql==0 && ALWAYS(p->zSql!=0) ){
     sqlite3_mutex_enter(p->db->mutex);
@@ -2594,7 +2594,7 @@ int sqlite3_stmt_scanstatus_v2(
   int flags,
   void *pOut                      /* OUT: Write the answer here */
 ){
-  Vdbe *p = (Vdbe*)pStmt;
+  Vdbe *p = sqlite3VdbeFromStmt(pStmt);
   VdbeOp *aOp;
   int nOp;
   ScanStatus *pScan = 0;
@@ -2754,7 +2754,7 @@ int sqlite3_stmt_scanstatus(
 ** Zero all counters associated with the sqlite3_stmt_scanstatus() data.
 */
 void sqlite3_stmt_scanstatus_reset(sqlite3_stmt *pStmt){
-  Vdbe *p = (Vdbe*)pStmt;
+  Vdbe *p = sqlite3VdbeFromStmt(pStmt);
   int ii;
   for(ii=0; p!=0 && ii<p->nOp; ii++){
     Op *pOp = &p->aOp[ii];

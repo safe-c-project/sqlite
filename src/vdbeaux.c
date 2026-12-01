@@ -3241,7 +3241,7 @@ static void checkActiveVdbeCnt(sqlite3 *db){
   int nRead = 0;
   p = db->pVdbe;
   while( p ){
-    if( sqlite3_stmt_busy((sqlite3_stmt*)p) ){
+    if( sqlite3_stmt_busy(sqlite3VdbeToStmt(p)) ){
       cnt++;
       if( p->readOnly==0 ) nWrite++;
       if( p->bIsReader ) nRead++;

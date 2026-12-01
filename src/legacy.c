@@ -100,7 +100,7 @@ int sqlite3_exec(
           ** sqlite3_exec() returns non-zero, then sqlite3_exec() will
           ** return SQLITE_ABORT. */
           rc = SQLITE_ABORT;
-          sqlite3VdbeFinalize((Vdbe *)pStmt);
+          sqlite3VdbeFinalize(sqlite3VdbeFromStmt(pStmt));
           pStmt = 0;
           sqlite3Error(db, SQLITE_ABORT);
           goto exec_out;
@@ -108,7 +108,7 @@ int sqlite3_exec(
       }
 
       if( rc!=SQLITE_ROW ){
-        rc = sqlite3VdbeFinalize((Vdbe *)pStmt);
+        rc = sqlite3VdbeFinalize(sqlite3VdbeFromStmt(pStmt));
         pStmt = 0;
         zSql = zLeftover;
         while( sqlite3Isspace(zSql[0]) ) zSql++;
@@ -121,7 +121,7 @@ int sqlite3_exec(
   }
 
 exec_out:
-  if( pStmt ) sqlite3VdbeFinalize((Vdbe *)pStmt);
+  if( pStmt ) sqlite3VdbeFinalize(sqlite3VdbeFromStmt(pStmt));
   sqlite3DbFree(db, azCols);
 
   rc = sqlite3ApiExit(db, rc);

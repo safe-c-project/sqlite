@@ -27,6 +27,23 @@
 typedef struct Vdbe Vdbe;
 
 /*
+** sqlite3_stmt, the public name of a prepared statement, is never defined:
+** every sqlite3_stmt is a Vdbe.  These convert between the two names.
+*/
+#ifdef __SAFE_C__
+/* Trusted: every sqlite3_stmt pointer SQLite hands out points to a Vdbe */
+__unsafe static inline Vdbe *sqlite3VdbeFromStmt(sqlite3_stmt *pStmt){
+  return (Vdbe*)pStmt;
+}
+/* Trusted: the reverse, from a Vdbe to the name the application sees */
+__unsafe static inline sqlite3_stmt *sqlite3VdbeToStmt(Vdbe *p){
+  return (sqlite3_stmt*)p;
+}
+#else
+# define sqlite3VdbeFromStmt(P) ((Vdbe*)(P))
+# define sqlite3VdbeToStmt(P)   ((sqlite3_stmt*)(P))
+#endif
+/*
 ** The names of the following types declared in vdbeInt.h are required
 ** for the VdbeOp definition.
 */
