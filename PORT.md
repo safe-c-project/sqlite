@@ -71,14 +71,73 @@ pointers become structs. Plain builds are unchanged.
 - Not converted yet: `VdbeOp.p4`, whose members are written as `p4.p` and
   read as typed pointers.
 
+## Where it stands
+
+4,819 errors, from 8,477 on the base commit. What is left, by kind:
+
+| Errors | Kind | What fixes it |
+|---|---|---|
+| 1,795 | strings: a `char *` buffer passed where a string is wanted, string locals that are not `__null_terminated`, indexing a string | the string migration below |
+| 1,460 | indexing or stepping a pointer to one element | `__counted_by` on the array fields (`Table.aCol`, `Index.aiColumn`, `Index.azColl`, `Vdbe.aOp`, `WhereClause.a`, `WhereLoop.aLTerm`, page `aData`, ...) and parameters, setting each with its count |
+| 615 | casts between pointer types | one trusted conversion per subclass pair, as for `sqlite3_stmt` and `unixFile` (virtual table and cursor objects, `sqlite3_pcache`, `MemFile`, `sqlite3_blob`), and typed accessors for hash data |
+| 309 | structs with pointers read or cleared as bytes (`memcpy`, `memset`, `void *`) | struct assignment, or clearing whole objects |
+| 190 | `const` or bounds dropped by a cast or assignment | `const` on the locals and parameters that never write |
+| 133 | union reads: `VdbeOp.p4`, and a few local unions | the layout below for `p4` |
+| 119 | `void *` results with no bounds (hash data, page data) | typed accessors |
+| 164 | other: 35 compiler builtins (`__atomic_*`, `__builtin_*`), 32 functions returning a pointer into a buffer as one element, 17 library functions used by address (`aSyscall[]` in os_unix.c), ... | case by case |
+| 34 | locals passed by address, globals any thread can change | `__single`; `_Thread_local` or `__unsafe` for globals set at startup |
+
+The functions with the most errors: `sqlite3Pragma` (166), `sqlite3VdbeExec`
+(165), `sqlite3GetToken` (57), `sqlite3CreateIndex` (44), the `aSyscall[]`
+table in os_unix.c (40), `jsonLookupStep` (36), `balance_nonroot` (34).
+
+### The string migration
+
+Under Safe C a `const char *` parameter is a string (`__null_terminated`),
+but a `char *` is a pointer to one char, and a local `const char *` is a
+buffer with bounds.  SQLite keeps nearly every name and SQL text in `char *`
+fields and locals.  The plan, in order:
+
+1. The functions that make strings (`sqlite3DbStrDup`, `sqlite3DbStrNDup`,
+   `sqlite3MPrintf`, `sqlite3VMPrintf`, `sqlite3_mprintf`,
+   `sqlite3NameFromToken`, `sqlite3DbSpanDup`) return
+   `char *__null_terminated`, each with one trusted conversion after it writes
+   the terminator.
+2. String fields (`Db.zDbSName`, `Table.zName`, `Column.zCnName`,
+   `Index.zName`, `SrcItem.zName`, ...) become `char *__null_terminated`,
+   `_Nullable` where they may be null.  Tried with `Db.zDbSName` alone: 55
+   fewer errors, and the rest move to the locals that receive it.
+3. Locals that hold strings become `const char *__null_terminated`.
+4. Functions that edit a string in place (`sqlite3Dequote`, the case folders)
+   index a copy made with `__null_terminated_to_indexable()`.
+
+Parameters that only read a string are already `_Noescape` where that was
+the only problem (48 functions).
+
 ## Open problems
 
 - `Table.aCol` cannot be `__counted_by(nCol)` yet: `nCol` is set to -1 to
   mark a view whose columns are being computed (build.c
   `viewGetColumnNames()`, select.c `selectExpander()`), and Safe C rejects a
   negative count. The mark needs its own flag first.
+- `VdbeOp.p4` is still a union.  It is written as `p4.p` (`sqlite3VdbeChangeP4`,
+  `sqlite3VdbeAppendP4`) and freed through `p4.p` (`freeP4`), and read as
+  the typed member `p4type` names.  Under the layout it needs the writes and
+  the free to go by `p4type`; as a struct it would make each opcode about
+  120 bytes larger.
+- Phase 2 (ownership, the ClangIR pass) has not been looked at: it runs only
+  once the front end reports no errors.
+- Unmarked pointer fields are non-null under Safe C, and loading a null from
+  one traps at run time.  Most of SQLite's pointer fields can be null and
+  need `_Nullable`; the front end does not report this.
 
 ## Trusted sites (`__unsafe`, `_Trusted`)
+
+30 functions or macros are `__unsafe` (one of them also `_Trusted`), each with a
+one-line comment above it saying why: 21 in the allocator (malloc.c, mem1.c,
+`allocSpace()`), 4 conversions between public and internal names (vdbe.h,
+os_unix.c), and 4 in sqliteInt.h (`SQLITE_TRANSIENT`, SQL function pointers
+from the application, and the two `va_arg` macros, used 112 times).
 
 | Site | Why |
 |---|---|
@@ -89,7 +148,7 @@ pointers become structs. Plain builds are unchanged.
 | vdbeaux.c `allocSpace()` | carves memory for a prepared statement's cells and cursors out of the space left over after its opcodes; marked `alloc_size`, so its callers get pointers with the bounds asked for |
 | vdbe.h `sqlite3VdbeFromStmt()`, `sqlite3VdbeToStmt()` | `sqlite3_stmt` is never defined; every one SQLite hands out is a `Vdbe`. They replace 46 casts in vdbeapi.c, vdbeblob.c, prepare.c and legacy.c |
 | os_unix.c `unixFileOf()`, `unixFileBase()` | a `unixFile` begins with its `sqlite3_file`; every file this VFS is handed was set up by it. They replace 61 casts |
-| `SQLITE_VA_ARG`, `SQLITE_VA_PTR` (sqliteInt.h), 117 uses in main.c, printf.c, date.c, vdbeaux.c, vtab.c, btree.c | each reads one variadic argument as the type a printf format or a documented `sqlite3_config()`, `sqlite3_db_config()`, `sqlite3_test_control()` or `sqlite3_vtab_config()` verb says the caller passed; nothing can check that. The `__unsafe` block holds only the `va_arg` |
+| `SQLITE_VA_ARG`, `SQLITE_VA_PTR` (sqliteInt.h), 112 uses in main.c, printf.c, date.c, vdbeaux.c, vtab.c, btree.c | each reads one variadic argument as the type a printf format or a documented `sqlite3_config()`, `sqlite3_db_config()`, `sqlite3_test_control()` or `sqlite3_vtab_config()` verb says the caller passed; nothing can check that. The `__unsafe` block holds only the `va_arg` |
 
 ## Other changes
 
